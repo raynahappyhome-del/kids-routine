@@ -1,0 +1,36 @@
+{
+  "name": "주하 · 로하 우리집 루틴",
+  "short_name": "우리집 루틴",
+  "description": "주하와 로하의 아침·저녁 생활습관과 학습 루틴을 함께 체크하는 가족 대시보드",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#fff7f0",
+  "theme_color": "#fff7f0",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["education", "lifestyle", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
