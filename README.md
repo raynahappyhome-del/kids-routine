@@ -38,6 +38,23 @@ python3 -m http.server 8000
 PWA 설치와 오프라인 캐시는 **HTTPS(또는 localhost)** 에서만 켜져요.
 
 ### ② 아이패드 / 안드로이드폰에서 쓰기 (호스팅)
+
+#### 배포된 주소 (GitHub Pages · 2026-11-27 활성화)
+- **앱 주소**: <https://raynahappyhome-del.github.io/kids-routine/>
+- **저장소**: <https://github.com/raynahappyhome-del/kids-routine> (공개 저장소)
+- **게시 방식**: `gh-pages` 브랜치의 루트(`/`)를 legacy 빌드로 게시. `.nojekyll` 포함.
+- **파일을 고친 뒤 사이트에 반영하기**: `main`과 `gh-pages` 두 브랜치를 함께 올려야 화면이 갱신됩니다.
+  ```bash
+  cd work/kids-routine-pwa
+  # index.html 등 수정 후
+  cp index.html manifest.json sw.js firebase-config.js icon-192.png icon-512.png \
+     apple-touch-icon.png icon-1024.png icon-32.png README.md ../gh-kids-routine/
+  cd ../gh-kids-routine
+  git add -A && git commit -m "내용 수정" && git push origin main main:gh-pages
+  ```
+  (파일을 고쳤으면 `sw.js`의 `CACHE_NAME` 버전도 함께 올려 주세요. 아이패드·폰의 설치된 앱은 홈 화면에서 한 번 다시 열면 새 버전을 받습니다.)
+
+그 밖의 호스팅
 같은 폴더를 HTTPS 주소로 올리면 됩니다. 어느 방법이든 폴더 안의 파일을 **그대로** 올리면 돼요.
 
 - **Firebase Hosting**: `firebase init hosting` → public 폴더에 이 폴더 내용 복사 → `firebase deploy`
