@@ -4,7 +4,7 @@
    Firebase(gstatic CDN, firestore.googleapis.com 등) 요청은
    가로채지도, 캐시하지도 않습니다. (실시간 동기화 보호)
    ========================================================= */
-var CACHE_NAME = 'kids-routine-pwa-v1';
+var CACHE_NAME = 'kids-routine-pwa-v2';
 var CORE_ASSETS = [
   './',
   './index.html',
