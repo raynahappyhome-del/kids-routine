@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png" />
 <title>주하 · 로하 우리집 루틴 대시보드</title>
-<script src="./firebase-config.js"></script>
+<script src="./firebase-config.js?v=2"></script>
 <style>
 /* ============ base ============ */
 *,*::before,*::after{box-sizing:border-box}
@@ -2641,7 +2641,7 @@ window.RoutineApp = {
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
     if(location.protocol !== 'http:' && location.protocol !== 'https:') return;
-    navigator.serviceWorker.register(new URL('./sw.js', location.href).href).catch(function(err){
+    navigator.serviceWorker.register(new URL('./sw.js?v=2', location.href).href, { updateViaCache:'none' }).catch(function(err){
       console.warn('[sw] register failed', err);
     });
   });

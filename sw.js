@@ -9,7 +9,7 @@ var CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './firebase-config.js',
+  './firebase-config.js?v=2',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
@@ -56,7 +56,11 @@ self.addEventListener('fetch', function(event){
 
 function networkFirst(req){
   return caches.open(CACHE_NAME).then(function(cache){
-    return fetch(req)
+    // 온라인일 때는 브라우저 HTTP 캐시(최대 10분)에 기대지 않고 서버에 확인합니다.
+    // (ETag 재검증이라 바뀐 파일만 새로 받아요. 실패하면 아래 캐시 폴백.)
+    var fresh;
+    try { fresh = new Request(req, { cache: 'no-cache' }); } catch(e) { fresh = req; }
+    return fetch(fresh)
       .then(function(res){
         if(res && res.ok && (res.type === 'basic' || res.type === 'default')){
           cache.put(req, res.clone()).catch(function(){});

@@ -100,6 +100,10 @@ PWA 설치와 오프라인 캐시는 **HTTPS(또는 localhost)** 에서만 켜�
 
 `firebase-config.js`가 비어 있으면 앱은 **⚪ 기기 단독 모드**로 동작합니다(이 기기 브라우저에만 저장). 아래를 채우면 앱을 다시 열 때부터 **🟢 실시간 동기화 중** 으로 바뀝니다.
 
+> **현재 상태 (2026-11-27)**: `firebaseConfig`는 이미 채워져 있습니다(프로젝트 `kids-routine-87cde`,
+> 문서 경로 `kidsRoutine/rayna-9f4c2a8e7b1d`). Firebase 콘솔에서 **Firestore Database를 아직 만들지 않아**
+> 지금은 배지가 🔴 **동기화 오류** 로 뜹니다. 아래 4번·5번(데이터베이스 만들기 + 규칙)만 하면 🟢 로 바뀝니다.
+
 1. <https://console.firebase.google.com> → **프로젝트 만들기**
 2. 프로젝트 설정(⚙️) → **내 앱** → **웹 앱 추가(</>)** → 앱 등록
 3. 표시되는 `firebaseConfig` 값을 `firebase-config.js` 의 `window.FIREBASE_CONFIG` 에 붙여넣기
