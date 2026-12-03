@@ -4,12 +4,12 @@
    Firebase(gstatic CDN, firestore.googleapis.com 등) 요청은
    가로채지도, 캐시하지도 않습니다. (실시간 동기화 보호)
    ========================================================= */
-var CACHE_NAME = 'kids-routine-pwa-v2';
+var CACHE_NAME = 'kids-routine-pwa-v3';
 var CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './firebase-config.js?v=2',
+  './firebase-config.js?v=3',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',

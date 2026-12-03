@@ -194,6 +194,21 @@ main{padding:clamp(12px,1.8vw,22px) clamp(10px,1.8vw,24px) 22px;max-width:1680px
 .kid-card.jua .kidbar i{background:linear-gradient(90deg,#ffc2d3,#ff8fab)}
 .kid-card.luha .kidbar i{background:linear-gradient(90deg,#a6efd9,#4fcdb0)}
 
+/* ============ 오늘의 별 배지 (아침 1 + 저녁 1 = 하루 2개) ============ */
+.star-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 clamp(8px,1vw,12px)}
+.star-chip{
+  display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+  font-size:clamp(10px,1.15vw,13px);font-weight:900;letter-spacing:-.2px;
+  padding:3px 9px;border-radius:999px;line-height:1.35;
+  background:#f8f5fc;border:2px solid var(--line);color:var(--muted);
+  transition:background .25s ease,border-color .25s ease,color .25s ease;
+}
+.star-chip.total{background:linear-gradient(135deg,#fff4dd,#ffe9f1);border-color:#ffdca8;color:#a9691a;font-variant-numeric:tabular-nums}
+.star-chip.got{background:#fffaf0;border-color:#ffe0b3;color:#b0761a}
+.star-chip.open{color:#8b7fa6}
+.star-chip.miss{background:#fff4f6;border-color:#ffd3de;color:#cf4468;font-size:clamp(10px,1.2vw,13.5px)}
+.star-chip.pop{animation:pop .42s ease}
+
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:clamp(7px,.9vw,11px);flex:1;align-content:start}
 .item{
   position:relative;display:flex;align-items:center;gap:clamp(9px,1.2vw,15px);
@@ -1359,6 +1374,8 @@ function buildMorning(){
     bar.innerHTML = '<i data-fill></i>';
     card.appendChild(bar);
 
+    card.appendChild(makeStarStrip(kid));
+
     var itemsBox = document.createElement('div');
     itemsBox.className = 'items';
     morningItems(kid).forEach(function(it){ itemsBox.appendChild(itemButton(kid, it, 'morning')); });
@@ -1411,6 +1428,7 @@ function refreshMorning(){
     if(fill) fill.style.width = (total ? (done / total) * 100 : 0) + '%';
     card.classList.toggle('all-done', total > 0 && done === total);
   });
+  refreshStarBadges();
 }
 
 /* =========================================================
@@ -1476,6 +1494,8 @@ function buildEveningCard(){
   bar.className = 'kidbar';
   bar.innerHTML = '<i data-fill></i>';
   card.appendChild(bar);
+
+  card.appendChild(makeStarStrip(kid));
 
   var evItems = eveningItems(kid);
   var commonItems = evItems.filter(function(it){ return it.sec !== 'own'; });
@@ -1616,6 +1636,7 @@ function refreshEvening(){
   if(fill) fill.style.width = (total ? (done / total) * 100 : 0) + '%';
   card.classList.toggle('all-done', total > 0 && done === total);
   refreshProfileCounts();
+  refreshStarBadges();
 }
 
 /* =========================================================
@@ -1636,17 +1657,79 @@ function toggle(mode, kid, id){
   if(next) checkAward(mode, kid);
 }
 
+/* =========================================================
+   오늘의 별 — 하루 최대 2개 (아침 1 + 저녁 1)
+   · S.day.awarded[kid].morning / .evening 이 하루 1번 지급을 보장해요.
+     (체크를 풀었다 다시 해도 awarded 가 true 라 중복 지급되지 않아요.)
+   · 아침 별은 그 아이의 출발 시간(depHM)이 지나면 받을 수 없어요.
+   ========================================================= */
+function morningDeadlinePassed(kid){
+  return remainingSec(kid) < 0;
+}
+function starStatus(kid){
+  var awarded = (S.day.awarded && S.day.awarded[kid]) || {};
+  var morning = !!awarded.morning;
+  var evening = !!awarded.evening;
+  return {
+    morning: morning,
+    evening: evening,
+    count: (morning ? 1 : 0) + (evening ? 1 : 0),
+    morningDeadlinePassed: morningDeadlinePassed(kid),
+    morningMissed: !morning && morningDeadlinePassed(kid)
+  };
+}
+function starStripHTML(kid){
+  var st = starStatus(kid);
+  var html = '<span class="star-chip total">오늘 ⭐ ' + st.count + '/2</span>';
+  if(st.morning) html += '<span class="star-chip got">☀️⭐ 획득!</span>';
+  else if(st.morningMissed) html += '<span class="star-chip miss">⏰ 등교 시간 지남 (아침 별 마감)</span>';
+  else html += '<span class="star-chip open">☀️ 아침 별 도전!</span>';
+  if(st.evening) html += '<span class="star-chip got">🌙⭐ 획득!</span>';
+  else html += '<span class="star-chip open">🌙 저녁 별 도전!</span>';
+  return html;
+}
+function makeStarStrip(kid){
+  var el = document.createElement('div');
+  el.className = 'star-strip';
+  el.setAttribute('data-stars', kid);
+  el.innerHTML = starStripHTML(kid);
+  el.dataset.sig = el.innerHTML;
+  return el;
+}
+function refreshStarBadges(){
+  if(!S || !S.day || !S.day.awarded) return;
+  $$('[data-stars]').forEach(function(el){
+    var kid = el.dataset.stars;
+    if(!S.day.awarded[kid]) return;
+    var html = starStripHTML(kid);
+    if(el.dataset.sig === html) return;
+    el.dataset.sig = html;
+    el.innerHTML = html;
+  });
+}
+
 function checkAward(mode, kid){
   var p = progress(mode, kid);
-  if(p.total > 0 && p.done === p.total && !S.day.awarded[kid][mode]){
-    S.day.awarded[kid][mode] = true;
-    var beforeStamp = Number(S.stamps[kid]) || 0;
-    S.stamps[kid] = beforeStamp + 1;
-    pushStampLog(kid, 1, beforeStamp, S.stamps[kid], labelOfMode(mode) + ' 루틴 완료');
-    save();
-    refreshStampChips();
-    setTimeout(function(){ celebrate(kid, mode); }, 260);
+  if(!(p.total > 0 && p.done === p.total)) return;
+  if(S.day.awarded[kid][mode]) return;   // 하루 1번만 — 해제 후 재체크도 중복 지급 없음
+
+  if(mode === 'morning' && morningDeadlinePassed(kid)){
+    // 루틴 체크는 그대로 두고, 별과 축하 도장만 주지 않아요.
+    showToast('⏰ 등교 시간이 지나서 오늘 아침 별은 못 받았어요');
+    playUnpop();
+    speak('등교 시간이 지나서 오늘 아침 별은 못 받았어요. 루틴은 잘 챙겼어요!');
+    refreshStarBadges();
+    return;
   }
+
+  S.day.awarded[kid][mode] = true;
+  var beforeStamp = Number(S.stamps[kid]) || 0;
+  S.stamps[kid] = beforeStamp + 1;
+  pushStampLog(kid, 1, beforeStamp, S.stamps[kid], labelOfMode(mode) + ' 루틴 완료');
+  save();
+  refreshStampChips();
+  refreshStarBadges();
+  setTimeout(function(){ celebrate(kid, mode); }, 260);
 }
 
 function refreshStampChips(){
@@ -2630,18 +2713,21 @@ if(window.addEventListener){
 
 /* 테스트·디버깅용 읽기/동기화 훅 */
 window.RoutineApp = {
-  version: 'pwa-1.0',
+  version: 'pwa-1.1',
   state: function(){ return clone(S); },
   payload: function(){ return buildSyncPayload(); },
   applyRemote: function(d){ applyRemote(d, false); return true; },
-  syncState: function(){ return SYNC.state; }
+  syncState: function(){ return SYNC.state; },
+  remaining: function(kid){ return remainingSec(kid); },
+  dep: function(kid){ return depHM(kid); },
+  starStatus: function(kid){ return starStatus(kid); }
 };
 
 /* Service Worker 등록 (http/https 에서만 동작) */
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
     if(location.protocol !== 'http:' && location.protocol !== 'https:') return;
-    navigator.serviceWorker.register(new URL('./sw.js?v=2', location.href).href, { updateViaCache:'none' }).catch(function(err){
+    navigator.serviceWorker.register(new URL('./sw.js?v=3', location.href).href, { updateViaCache:'none' }).catch(function(err){
       console.warn('[sw] register failed', err);
     });
   });
@@ -2684,6 +2770,7 @@ function init(){
       updateTimer();
       checkAlerts();
     }
+    refreshStarBadges();   // 출발 시간이 지나는 순간 '마감' 배지로 바뀌어요
   }, 1000);
 
   save();
