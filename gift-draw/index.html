@@ -215,6 +215,13 @@
     background:#ffd79a;border-radius:6px;padding:4px 8px}
   .setup .note{margin:12px 0 0;font-size:11.5px;color:var(--ink-faint);line-height:1.65}
   .setup .btns{margin-top:14px}
+  .orline{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--ink-faint);font-size:11.5px;font-weight:700}
+  .orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+  .litebox{text-align:center}
+  .litebox p{margin:0 0 9px;font-size:12.5px;color:var(--ink-soft)}
+  .litebox p.note{margin:9px 0 0;font-size:11px;color:var(--ink-faint);line-height:1.6}
+  .btn.lite{background:linear-gradient(160deg,#f0b93f,#d18d10);color:#3a2318;border-color:transparent;
+    font-weight:850;box-shadow:0 10px 20px -12px rgba(209,141,16,.9);width:100%}
 
   /* ── overlay ───────────────────────────── */
   .overlay{position:fixed;inset:0;z-index:40;background:var(--overlay);backdrop-filter:blur(6px);
@@ -285,6 +292,12 @@
       <div class="btns">
         <button class="btn ghost" id="setupRetry">다시 확인</button>
         <button class="btn primary" id="setupHelp">도움말 복사</button>
+      </div>
+      <div class="orline"><span>또는</span></div>
+      <div class="litebox">
+        <p>설정 없이 <b>지금 바로</b> 시작할 수도 있어요.</p>
+        <button class="btn lite" id="startLite">⚡ 설정 없이 바로 시작</button>
+        <p class="note">‘간이 모드’ 링크가 만들어집니다. 그 링크를 단톡방에 보내면 친구들도 바로 뽑을 수 있어요.</p>
       </div>
     </div>
   </section>
@@ -390,6 +403,7 @@
   var params = new URLSearchParams(location.search);
   var ROOM = (params.get('room') || 'party-2026').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'party-2026';
   var LOCAL = params.get('local') === '1';
+  var MODE = params.get('mode') === 'relay' ? 'relay' : 'firestore';
 
   /* ── 배정 생성 (조건 100% 만족 · 무작위 백트래킹) ── */
   function rndInt(n) {
@@ -596,6 +610,149 @@
     };
   }
 
+  /* ── 간이 모드 (설정 없이 바로 시작) ──
+     공개 릴레이(ntfy.sh)에 이벤트를 주고받습니다.
+     init(배정 봉인) + reveal(공개)만 기록하고, 같은 방 코드면 네 명이 같은 결과를 봅니다. */
+  function createRelayStore() {
+    var KEYP = (params.get('k') || 'k1').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'k1';
+    var ENDPOINT = 'https://ntfy.sh/giftdraw-' + ROOM + '-' + KEYP;
+    var listeners = { state: [], error: [], status: [] };
+    function emit(kind, v) { (listeners[kind] || []).forEach(function (f) { try { f(v); } catch (e) { console.error(e); } }); }
+
+    var inits = {};
+    var reveals = {};
+    var seen = {};
+    var es = null;
+    var waitTimer = null;
+    var closed = false;
+    var fails = 0;
+
+    function currentInit() {
+      var best = null;
+      Object.keys(inits).forEach(function (rid) {
+        var it = inits[rid];
+        if (!best || it.ts > best.ts || (it.ts === best.ts && it.nonce > best.nonce)) best = it;
+      });
+      return best;
+    }
+    function publish(obj) {
+      return fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(obj)
+      }).catch(function (e) { console.error('[relay publish]', e); });
+    }
+    function pushState() {
+      var best = currentInit();
+      if (!best) return;
+      emit('state', {
+        exists: true,
+        assignments: best.asg,
+        revealed: reveals[best.rid] || {},
+        fromCache: false
+      });
+    }
+    function apply(msg) {
+      if (!msg || !msg.kind) return;
+      if (msg.kind === 'init' && msg.rid && msg.asg && msg.asg['나래']) {
+        inits[msg.rid] = {
+          rid: msg.rid,
+          ts: Number(msg.ts) || 0,
+          nonce: String(msg.nonce || ''),
+          asg: msg.asg
+        };
+        pushState();
+      } else if (msg.kind === 'reveal' && msg.rid && msg.name) {
+        var set = reveals[msg.rid] || (reveals[msg.rid] = {});
+        if (!set[msg.name]) set[msg.name] = Number(msg.ts) || 0;
+        pushState();
+      }
+    }
+    function handleRaw(raw) {
+      var obj;
+      try { obj = JSON.parse(raw); } catch (e) { return; }
+      if (!obj || !obj.message) return;
+      if (obj.id) {
+        if (seen[obj.id]) return;
+        seen[obj.id] = 1;
+      }
+      var payload;
+      try { payload = JSON.parse(obj.message); } catch (e) { return; }
+      apply(payload);
+    }
+    function newId() {
+      return 'r' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    }
+    function createRoom() {
+      var payload = {
+        kind: 'init',
+        rid: newId(),
+        ts: Date.now(),
+        nonce: Math.random().toString(36).slice(2, 9),
+        asg: buildAssignment(),
+        room: ROOM
+      };
+      inits[payload.rid] = { rid: payload.rid, ts: payload.ts, nonce: payload.nonce, asg: payload.asg };
+      pushState();
+      publish(payload);
+    }
+    function connect() {
+      if (closed) return;
+      try { if (es) es.close(); } catch (e) {}
+      es = new EventSource(ENDPOINT + '/sse?since=all');
+      es.onopen = function () {
+        fails = 0;
+        emit('status', 'live');
+        clearTimeout(waitTimer);
+        waitTimer = setTimeout(function () {
+          if (!currentInit()) createRoom();
+        }, 1600);
+      };
+      es.onmessage = function (e) { handleRaw(e.data); };
+      es.onerror = function () {
+        emit('status', 'connecting');
+        fails++;
+        if (fails === 3) {
+          emit('error', { code: 'relay-offline' });
+        }
+        try { es.close(); } catch (e2) {}
+        setTimeout(connect, fails > 3 ? 6000 : 2500);
+      };
+    }
+
+    return {
+      kind: 'relay',
+      on: function (kind, fn) { (listeners[kind] = listeners[kind] || []).push(fn); },
+      start: function () { emit('status', 'connecting'); connect(); },
+      reveal: function (name) {
+        var best = currentInit();
+        if (!best) return Promise.reject(new Error('no-room'));
+        var a = best.asg[name];
+        var set = reveals[best.rid] || (reveals[best.rid] = {});
+        if (set[name]) return Promise.resolve({ already: true, result: a });
+        set[name] = Date.now();
+        pushState();
+        publish({ kind: 'reveal', rid: best.rid, name: name, ts: Date.now() });
+        return Promise.resolve({ already: false, result: a });
+      },
+      reset: function () {
+        var best = currentInit();
+        var base = best ? best.ts : 0;
+        var payload = {
+          kind: 'init',
+          rid: newId(),
+          ts: Math.max(Date.now(), base + 1) + 1,
+          nonce: Math.random().toString(36).slice(2, 9),
+          asg: buildAssignment(),
+          room: ROOM
+        };
+        inits[payload.rid] = { rid: payload.rid, ts: payload.ts, nonce: payload.nonce, asg: payload.asg };
+        pushState();
+        return publish(payload);
+      }
+    };
+  }
+
   /* ── 로컬 모드 (미리보기 · 테스트용, ?local=1) ── */
   function createLocalStore() {
     var KEY = 'gd_local_' + ROOM;
@@ -672,9 +829,9 @@
     toastTimer = setTimeout(function () { el.classList.remove('on'); }, 3200);
   }
 
-  function copyText(text) {
+  function copyText(text, okMsg) {
     var done = function (ok) {
-      if (ok) toast('복사했어요! 단톡방에 붙여넣으면 돼요 📋');
+      if (ok) toast(okMsg || '복사했어요! 단톡방에 붙여넣으면 돼요 📋');
       else toast('복사가 안 됐어요. 길게 눌러 복사해 주세요.');
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -813,7 +970,8 @@
       window.__celebrated = null;
     }
 
-    $('footRoom').textContent = '방 코드 · ' + ROOM + (LOCAL ? ' (미리보기)' : '');
+    $('footRoom').textContent = '방 코드 · ' + ROOM +
+      (LOCAL ? ' (미리보기)' : (MODE === 'relay' ? ' · 간이 모드' : ''));
   }
 
   /* ── 실시간 알림(다른 사람이 뽑았을 때) ──── */
@@ -920,8 +1078,12 @@
   $('setupRetry').addEventListener('click', function () {
     location.reload();
   });
+  $('startLite').addEventListener('click', function () {
+    var k = Math.random().toString(36).slice(2, 8);
+    location.replace(location.origin + location.pathname + '?room=' + encodeURIComponent(ROOM) + '&mode=relay&k=' + k);
+  });
   $('rulesCopy').addEventListener('click', function () {
-    copyText($('rulesText').textContent);
+    copyText($('rulesText').textContent, '규칙 코드를 복사했어요! 콘솔에 붙여넣으세요 📋');
   });
   $('setupHelp').addEventListener('click', function () {
     copyText(
@@ -958,8 +1120,9 @@
     copyText($('copyText').textContent);
   });
   $('copyLink').addEventListener('click', function () {
-    var url = location.origin + location.pathname + (ROOM === 'party-2026' ? '' : '?room=' + encodeURIComponent(ROOM));
-    copyText(url);
+    // 지금 열린 주소 그대로(방·간이 모드 설정 포함) 복사합니다.
+    var url = location.origin + location.pathname + (location.search || '');
+    copyText(url, '링크를 복사했어요! 단톡방에 붙여넣으세요 🔗');
   });
 
   $('resetBtn').addEventListener('click', function () {
@@ -1047,6 +1210,8 @@
   function boot() {
     if (LOCAL) {
       store = createLocalStore();
+    } else if (MODE === 'relay') {
+      store = createRelayStore();
     } else {
       if (typeof firebase === 'undefined' || !firebase.firestore) {
         showSetup();
@@ -1062,7 +1227,10 @@
     });
     store.on('error', function (e) {
       if (e.code === 'permission-denied') showSetup();
-      else {
+      else if (e.code === 'relay-offline') {
+        setConn('warn', '연결 지연');
+        toast('실시간 연결이 잠깐 끊겼어요. 다시 연결하는 중…');
+      } else {
         setConn('warn', '연결 지연');
         toast('연결이 잠깐 끊겼어요. 다시 시도하는 중…');
       }
