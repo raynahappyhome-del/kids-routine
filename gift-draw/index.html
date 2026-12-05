@@ -238,6 +238,13 @@
   @keyframes shake{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.06)}}
   .revealkids{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 16px}
   .revealkids .kid{font-size:15px;padding:7px 13px;border-radius:12px}
+  .pininput{width:100%;text-align:center;font-size:21px;letter-spacing:.45em;font-weight:800;
+    padding:12px 10px;border-radius:13px;border:1px solid var(--line);background:var(--bg);
+    color:var(--ink);font-family:inherit;outline:none;margin-bottom:4px}
+  .pininput:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,148,19,.16)}
+  .pinerr{min-height:17px;margin:2px 0 12px;font-size:11.5px;font-weight:750;color:var(--red)}
+  .shakeonce{animation:shakeonce .38s ease}
+  @keyframes shakeonce{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
   /* ── toast ─────────────────────────────── */
   .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,26px);
@@ -337,12 +344,7 @@
     </div>
 
     <div class="resetwrap">
-      <button class="resetlink" id="resetBtn">처음부터 다시 뽑기</button>
-      <div class="confirm" id="resetConfirm">
-        <span>정말 초기화할까요?</span>
-        <button id="resetCancel">취소</button>
-        <button class="danger" id="resetYes">초기화</button>
-      </div>
+      <button class="resetlink" id="resetBtn">처음부터 다시 뽑기 (방장 PIN)</button>
     </div>
 
     <p class="foot" id="footRoom">방 코드 · party-2026</p>
@@ -366,6 +368,22 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- 방장 PIN -->
+<div class="overlay hidden" id="pinOverlay">
+  <div class="sheetcard" id="pinCard">
+    <span class="big">🔒</span>
+    <h3>방장만 초기화할 수 있어요</h3>
+    <p>다시 뽑으려면 방장 비밀번호를 입력해 주세요.</p>
+    <input id="pinInput" class="pininput" type="password" inputmode="numeric" pattern="[0-9]*"
+           maxlength="8" placeholder="••••" autocomplete="off" aria-label="방장 비밀번호" />
+    <p class="pinerr" id="pinErr"></p>
+    <div class="btns">
+      <button class="btn ghost" id="pinCancel">취소</button>
+      <button class="btn primary" id="pinOk">초기화</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -862,6 +880,7 @@
 
   var pendingName = null;
   var busy = false;
+  var recentSelf = {};
 
   function revealedList(s) {
     var out = [];
@@ -983,7 +1002,8 @@
       if (!prevRevealed[n]) {
         var a = (s.assignments || {})[n] || { kids: [], cake: false };
         var txt = n + ' 님이 뽑았어요! → 🎁 ' + (a.kids || []).map(function (k) { return kidEmoji(k) + k; }).join(', ') + (a.cake ? ' 🎂' : '');
-        if (!(busy && pendingName === n)) toast(txt);
+        var mine = recentSelf[n] && (Date.now() - recentSelf[n] < 8000);
+        if (!mine && !(busy && pendingName === n)) toast(txt);
       }
     }
     prevRevealed = {};
@@ -999,11 +1019,11 @@
     pendingName = name;
     ovEmoji.textContent = '🎁';
     ovEmoji.className = 'big';
-    ovTitle.textContent = name + ' 님, 제비를 뽑을까요?';
-    ovDesc.textContent = '봉인된 제비 하나가 열려요. 한 번 뽑으면 되돌릴 수 없어요.';
+    ovTitle.textContent = name + '님 본인이 맞나요?';
+    ovDesc.textContent = '한 번 뽑으면 바꿀 수 없어요!';
     ovKids.classList.add('hidden');
     ovKids.innerHTML = '';
-    ovOk.textContent = '제비 뽑기!';
+    ovOk.textContent = '네, 뽑을게요!';
     ovOk.classList.remove('hidden');
     ovOk.disabled = false;
     ovCancel.classList.remove('hidden');
@@ -1030,6 +1050,7 @@
     store.reveal(name).then(function (res) {
       busy = false;
       try { localStorage.setItem('gd_my_name', name); myName = name; } catch (e) { myName = name; }
+      recentSelf[name] = Date.now();
       var a = res.result || { kids: [], cake: false };
       ovEmoji.textContent = '🎉';
       ovEmoji.className = 'big';
@@ -1044,7 +1065,6 @@
       pendingName = null;
       confettiBurst(1400);
       render();
-      toast(name + ' 님이 뽑았어요! → 🎁 ' + (a.kids || []).map(function (k) { return kidEmoji(k) + k; }).join(', ') + (a.cake ? ' 🎂' : ''));
     }).catch(function (err) {
       busy = false;
       console.error('[draw]', err);
@@ -1105,7 +1125,11 @@
     if (card) {
       var name = card.getAttribute('data-name');
       var rv = (state && state.revealed) || {};
-      if (!rv[name]) openConfirm(name);
+      if (rv[name]) {
+        toast(name + ' 님은 이미 뽑았어요! 결과는 그대로 유지돼요 ✅');
+      } else {
+        openConfirm(name);
+      }
     }
   });
 
@@ -1116,6 +1140,63 @@
   ovCancel.addEventListener('click', closeOverlay);
   overlay.addEventListener('click', function (e) { if (e.target === overlay) closeOverlay(); });
 
+  /* ── 방장 PIN ───────────────────────────── */
+  var OWNER_PIN = (params.get('pin') || '1234').replace(/\D/g, '').slice(0, 8) || '1234';
+  var pinOverlay = $('pinOverlay'), pinInput = $('pinInput'), pinErr = $('pinErr'), pinCard = $('pinCard');
+  var pinFails = 0;
+
+  function openPin() {
+    pinInput.value = '';
+    pinErr.textContent = '';
+    pinCard.classList.remove('shakeonce');
+    pinOverlay.classList.remove('hidden');
+    setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 120);
+  }
+  function closePin() {
+    pinOverlay.classList.add('hidden');
+    pinInput.value = '';
+    pinErr.textContent = '';
+  }
+  function submitPin() {
+    var val = (pinInput.value || '').replace(/\D/g, '');
+    if (val !== OWNER_PIN) {
+      pinFails++;
+      pinErr.textContent = pinFails >= 2
+        ? '비밀번호가 맞지 않아요. (기본값 1234)'
+        : '비밀번호가 맞지 않아요.';
+      pinCard.classList.remove('shakeonce');
+      void pinCard.offsetWidth;
+      pinCard.classList.add('shakeonce');
+      pinInput.select();
+      return;
+    }
+    var btn = $('pinOk');
+    btn.disabled = true;
+    btn.textContent = '초기화 중…';
+    store.reset().then(function () {
+      btn.disabled = false;
+      btn.textContent = '초기화';
+      closePin();
+      prevRevealed = {};
+      recentSelf = {};
+      window.__celebrated = null;
+      toast('새로 시작했어요! 다시 뽑아 주세요 🎁');
+    }).catch(function (err) {
+      console.error('[reset]', err);
+      btn.disabled = false;
+      btn.textContent = '초기화';
+      pinErr.textContent = '지금은 초기화할 수 없어요. 잠시 뒤 다시 시도해 주세요.';
+    });
+  }
+
+  $('resetBtn').addEventListener('click', openPin);
+  $('pinCancel').addEventListener('click', closePin);
+  $('pinOk').addEventListener('click', submitPin);
+  pinInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitPin(); }
+  });
+  pinOverlay.addEventListener('click', function (e) { if (e.target === pinOverlay) closePin(); });
+
   $('copyResult').addEventListener('click', function () {
     copyText($('copyText').textContent);
   });
@@ -1123,31 +1204,6 @@
     // 지금 열린 주소 그대로(방·간이 모드 설정 포함) 복사합니다.
     var url = location.origin + location.pathname + (location.search || '');
     copyText(url, '링크를 복사했어요! 단톡방에 붙여넣으세요 🔗');
-  });
-
-  $('resetBtn').addEventListener('click', function () {
-    $('resetConfirm').classList.add('on');
-  });
-  $('resetCancel').addEventListener('click', function () {
-    $('resetConfirm').classList.remove('on');
-  });
-  $('resetYes').addEventListener('click', function () {
-    var btn = this;
-    btn.disabled = true;
-    btn.textContent = '초기화 중…';
-    store.reset().then(function () {
-      btn.disabled = false;
-      btn.textContent = '초기화';
-      $('resetConfirm').classList.remove('on');
-      prevRevealed = {};
-      window.__celebrated = null;
-      toast('새로 시작했어요! 다시 뽑아 주세요 🎁');
-    }).catch(function (err) {
-      console.error('[reset]', err);
-      btn.disabled = false;
-      btn.textContent = '초기화';
-      toast('초기화하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
-    });
   });
 
   /* ── 콘페티 ──────────────────────────────── */
