@@ -449,7 +449,7 @@
   }
   function buildAssignment() {
     for (var attempt = 0; attempt < 300; attempt++) {
-      // 나래는 늘 아이 2명 · 친구 3명 중 무작위 1명만 아이 1명 + 케이크
+      // 무작위 1명만 아이 1명 + 케이크 (나머지는 아이 2명)
       var cake = FRIENDS[rndInt(FRIENDS.length)];
       var sizes = { '나래': 2, '명희': 2, '보람': 2, '미령': 2 };
       sizes[cake] = 1;
