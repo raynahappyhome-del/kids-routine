@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>🎁 선물 제비뽑기</title>
+<meta name="description" content="각자 폰으로 들어와 제비를 뽑아 보세요! 7명 아이를 4명이 2·2·2·1로 나누는 실시간 제비뽑기." />
+<meta property="og:title" content="🎁 선물 제비뽑기" />
+<meta property="og:description" content="각자 폰으로 들어와 제비를 뽑아 보세요! 결과는 시작할 때 이미 공정하게 봉인됐어요." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#fff6ec" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#171015" media="(prefers-color-scheme: dark)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="선물 제비뽑기" />
+<style>
+  :root{
+    --bg:#fff6ec;
+    --bg-2:#ffe7cf;
+    --ink:#3a2318;
+    --ink-soft:#7f5c47;
+    --ink-faint:#a9866f;
+    --card:#fffdfa;
+    --card-2:#fff5e8;
+    --line:#f0dcc6;
+    --line-soft:#f7e8d6;
+    --red:#c0392b;
+    --red-deep:#8e2618;
+    --red-soft:#fdeae6;
+    --gold:#c99413;
+    --gold-soft:#fdf0cf;
+    --green:#2c7a5b;
+    --green-soft:#e6f4ee;
+    --shadow:0 16px 34px -22px rgba(84,46,26,.55);
+    --shadow-lg:0 26px 50px -26px rgba(84,46,26,.6);
+    --chip:#fdf1e2;
+    --overlay:rgba(58,35,24,.42);
+    --r-lg:24px;
+    --r-md:16px;
+    --dot:rgba(176,124,84,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#171015;
+      --bg-2:#2a1a1f;
+      --ink:#f9ecdd;
+      --ink-soft:#cba98f;
+      --ink-faint:#9c7f6b;
+      --card:#241a21;
+      --card-2:#2b1e26;
+      --line:#4a323c;
+      --line-soft:#3a2831;
+      --red:#ff8167;
+      --red-deep:#ff6a4d;
+      --red-soft:#3d1f1c;
+      --gold:#f0c46a;
+      --gold-soft:#3f2f18;
+      --green:#74d6a8;
+      --green-soft:#1e3830;
+      --shadow:0 16px 34px -18px rgba(0,0,0,.85);
+      --shadow-lg:0 26px 55px -24px rgba(0,0,0,.95);
+      --chip:#2f2229;
+      --overlay:rgba(9,5,7,.62);
+      --dot:rgba(255,214,170,.05);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(120% 60% at 50% -12%, var(--bg-2) 0%, transparent 58%),
+      radial-gradient(90% 46% at 100% 102%, rgba(192,57,43,.10) 0%, transparent 60%),
+      radial-gradient(80% 42% at 0% 86%, rgba(44,122,91,.10) 0%, transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Malgun Gothic',system-ui,sans-serif;
+    line-height:1.55;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(26px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(var(--dot) 1px, transparent 1.2px);
+    background-size:15px 15px;opacity:.9;
+  }
+  .app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+  .hidden{display:none !important}
+  button{font-family:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+
+  /* ── top bar ───────────────────────────── */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 14px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:-.02em}
+  .brand .em{font-size:19px;filter:drop-shadow(0 3px 6px rgba(192,57,43,.25))}
+  .conn{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink-faint);
+    background:var(--card);border:1px solid var(--line-soft);padding:5px 10px;border-radius:999px}
+  .conn i{width:7px;height:7px;border-radius:50%;background:#bbb;display:block}
+  .conn.live i{background:var(--green);box-shadow:0 0 0 3px rgba(44,122,91,.16)}
+  .conn.warn i{background:var(--gold);box-shadow:0 0 0 3px rgba(201,148,19,.16)}
+
+  /* ── hero ──────────────────────────────── */
+  .hero{text-align:center;padding:6px 6px 16px}
+  .hero .gift{font-size:44px;line-height:1;filter:drop-shadow(0 8px 14px rgba(192,57,43,.22));
+    animation:bob 3.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+  .hero h1{margin:10px 0 6px;font-size:23px;line-height:1.3;letter-spacing:-.035em;font-weight:850}
+  .hero h1 .accent{color:var(--red)}
+  .hero p{margin:0 auto;max-width:330px;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+  .seal{margin:12px auto 0;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+    color:var(--gold);background:var(--gold-soft);border:1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+    padding:5px 11px;border-radius:999px}
+
+  /* ── rules ─────────────────────────────── */
+  .rules{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0 18px}
+  .rules span{font-size:11.5px;font-weight:700;color:var(--ink-soft);background:var(--card);
+    border:1px solid var(--line);padding:6px 10px;border-radius:10px;box-shadow:var(--shadow)}
+
+  /* ── progress ──────────────────────────── */
+  .progress{margin:0 2px 11px}
+  .progress .line{display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+  .progress .line b{color:var(--red);font-size:15px;font-weight:850}
+  .bar{height:7px;border-radius:999px;background:var(--line-soft);margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#e9b23c,#c0392b);transition:width .55s cubic-bezier(.22,1,.36,1)}
+
+  /* ── player cards ──────────────────────── */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .player{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:13px 13px 12px;box-shadow:var(--shadow);overflow:hidden;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;min-height:126px;
+    display:flex;flex-direction:column;gap:9px}
+  .player::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(80% 70% at 100% 0%, rgba(201,148,19,.10), transparent 70%)}
+  .player:active{transform:scale(.985)}
+  .player.mine{border-color:color-mix(in srgb, var(--gold) 55%, var(--line))}
+  .player.done{background:linear-gradient(170deg, var(--card), var(--card-2))}
+  .player .row{display:flex;align-items:center;gap:9px}
+  .av{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    font-weight:850;font-size:15px;letter-spacing:-.02em;box-shadow:0 6px 12px -6px rgba(0,0,0,.4)}
+  .av.a1{background:linear-gradient(150deg,#e0603f,#b22b1c)}
+  .av.a2{background:linear-gradient(150deg,#e0a33f,#bd6f12)}
+  .av.a3{background:linear-gradient(150deg,#4f9c78,#22704f)}
+  .av.a4{background:linear-gradient(150deg,#7a7fd6,#4a4fa4)}
+  .pname{font-weight:800;font-size:15.5px;letter-spacing:-.02em;display:flex;align-items:center;gap:5px}
+  .badge-me{font-size:9.5px;font-weight:850;color:#fff;background:var(--gold);padding:2px 5px;border-radius:5px;vertical-align:1px}
+  .state{font-size:11.5px;font-weight:700;color:var(--ink-faint)}
+  .state.wait{color:var(--ink-faint)}
+  .state.ok{color:var(--green)}
+  .kids{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+  .kid{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--ink);
+    background:var(--chip);border:1px solid var(--line-soft);border-radius:9px;padding:3px 8px}
+  .kid .ge{font-size:12px;line-height:1;transform:translateY(.5px)}
+  .kid.cake{background:linear-gradient(160deg,#fff3d2,#ffe4b0);color:#8a5a00;border-color:#f0d08a}
+  .kid.sealedchip{background:transparent;border-style:dashed;color:var(--ink-faint);font-weight:700;font-size:11.5px}
+  @media (prefers-color-scheme: dark){ .kid.cake{background:#4a3618;color:#ffd894;border-color:#6d4f22} }
+  .drawbtn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:2px;
+    background:linear-gradient(160deg,#d2482f,#a52b19);color:#fff;font-weight:800;font-size:13px;
+    padding:8px 0;border-radius:11px;box-shadow:0 8px 16px -10px rgba(165,43,25,.9)}
+  .drawbtn:disabled{opacity:.55}
+  .lock{font-size:11.5px;font-weight:700;color:var(--ink-faint);display:flex;align-items:center;gap:4px;margin-top:auto}
+
+  /* ── feed ──────────────────────────────── */
+  .feed{margin:16px 0 0;display:flex;flex-direction:column;gap:7px}
+  .feed .item{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink-soft);
+    background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:9px 12px;
+    animation:pop .42s cubic-bezier(.2,1.2,.4,1)}
+  .feed .item .who{color:var(--ink);font-weight:850}
+  @keyframes pop{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:none}}
+
+  /* ── result panel ──────────────────────── */
+  .panel{margin-top:16px;background:linear-gradient(165deg, var(--card), var(--card-2));
+    border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-lg)}
+  .panel h2{margin:0 0 4px;font-size:16px;font-weight:850;letter-spacing:-.03em}
+  .panel p.sub{margin:0 0 12px;font-size:12.5px;color:var(--ink-soft)}
+  .copytext{white-space:pre-wrap;font-size:12.5px;line-height:1.75;color:var(--ink);
+    background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:11px 12px;
+    font-family:inherit;letter-spacing:0}
+  .btns{display:flex;gap:8px;margin-top:11px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:13px;
+    padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .btn.primary{background:linear-gradient(160deg,#d2482f,#a52b19);color:#fff;border-color:transparent;
+    box-shadow:0 10px 20px -12px rgba(165,43,25,.95)}
+  .btn.ghost{background:transparent}
+
+  /* ── footer ────────────────────────────── */
+  .foot{margin:20px 0 4px;text-align:center;font-size:11px;color:var(--ink-faint);line-height:1.8}
+  .resetwrap{margin-top:14px;text-align:center}
+  .resetlink{font-size:11.5px;font-weight:700;color:var(--ink-faint);text-decoration:underline;text-underline-offset:3px}
+  .confirm{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin-top:9px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+    animation:pop .25s ease;display:none}
+  .confirm.on{display:flex}
+  .confirm span{font-size:12.5px;font-weight:700;color:var(--ink)}
+  .confirm button{font-size:12px;font-weight:800;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg)}
+  .confirm button.danger{background:var(--red);color:#fff;border-color:transparent}
+
+  /* ── setup screen ──────────────────────── */
+  .setup{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 18px;
+    box-shadow:var(--shadow-lg);margin-top:6px}
+  .setup .icon{font-size:34px;line-height:1}
+  .setup h2{margin:10px 0 6px;font-size:19px;font-weight:850;letter-spacing:-.03em}
+  .setup p.lead{margin:0 0 14px;font-size:13px;color:var(--ink-soft)}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0 0 14px;display:flex;flex-direction:column;gap:11px}
+  .steps li{counter-increment:s;position:relative;padding-left:30px;font-size:12.5px;line-height:1.6;color:var(--ink)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;
+    display:grid;place-items:center;font-size:11px;font-weight:850;color:#fff;background:var(--red)}
+  .steps code{background:var(--chip);border-radius:5px;padding:1px 5px;font-size:11.5px}
+  .codebox{position:relative;background:#2a1f1a;border-radius:12px;padding:13px 13px 12px;overflow:auto}
+  .codebox pre{margin:0;color:#ffe9d2;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:11.5px;line-height:1.65;white-space:pre}
+  .codebox .copy{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:800;color:#2a1f1a;
+    background:#ffd79a;border-radius:6px;padding:4px 8px}
+  .setup .note{margin:12px 0 0;font-size:11.5px;color:var(--ink-faint);line-height:1.65}
+  .setup .btns{margin-top:14px}
+
+  /* ── overlay ───────────────────────────── */
+  .overlay{position:fixed;inset:0;z-index:40;background:var(--overlay);backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:22px;
+    animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheetcard{width:100%;max-width:360px;background:var(--card);border-radius:26px;padding:24px 20px 20px;
+    text-align:center;box-shadow:0 34px 70px -30px rgba(0,0,0,.7);animation:pop .3s cubic-bezier(.2,1.2,.4,1)}
+  .sheetcard .big{font-size:46px;line-height:1;display:block;margin-bottom:8px}
+  .sheetcard h3{margin:0 0 6px;font-size:19px;font-weight:850;letter-spacing:-.03em}
+  .sheetcard p{margin:0 0 16px;font-size:13px;color:var(--ink-soft);line-height:1.6}
+  .sheetcard .btns{margin-top:0}
+  .shaking{animation:shake .5s ease-in-out infinite}
+  @keyframes shake{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.06)}}
+  .revealkids{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:0 0 16px}
+  .revealkids .kid{font-size:15px;padding:7px 13px;border-radius:12px}
+
+  /* ── toast ─────────────────────────────── */
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,26px);
+    z-index:60;max-width:calc(100% - 32px);background:#2b1d16;color:#fff6e8;font-size:12.5px;font-weight:750;
+    padding:11px 16px;border-radius:14px;box-shadow:0 18px 34px -16px rgba(0,0,0,.6);
+    opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.2,1,.4,1);text-align:center;line-height:1.45}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-color-scheme: dark){ .toast{background:#f4e3cf;color:#2b1d16} }
+
+  #confetti{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%;height:100%}
+
+  @media (max-width:339px){
+    .grid{grid-template-columns:1fr}
+    .hero h1{font-size:20px}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <div class="brand"><span class="em">🎁</span><span>선물 제비뽑기</span></div>
+    <div class="conn" id="conn"><i></i><span id="connText">연결 중</span></div>
+  </div>
+
+  <!-- 로딩 -->
+  <section id="screenLoading" class="screen">
+    <div class="hero"><div class="gift">🎁</div>
+      <h1>제비를 준비하고 있어요</h1>
+      <p>잠시만 기다려 주세요…</p>
+    </div>
+  </section>
+
+  <!-- 설정 안내 (Firestore 규칙 미적용) -->
+  <section id="screenSetup" class="screen hidden">
+    <div class="setup">
+      <div class="icon">🛠️</div>
+      <h2>마지막 한 단계만 남았어요</h2>
+      <p class="lead">실시간 공유를 쓰려면 파이어베이스에 <b>규칙 한 줄</b>만 추가하면 돼요. 한 번만 하면 계속 쓸 수 있어요. (친구들은 아무것도 안 해도 됩니다)</p>
+      <ol class="steps">
+        <li><b>Firebase 콘솔</b>을 엽니다. <a id="consoleLink" href="https://console.firebase.google.com/project/kids-routine-87cde/firestore/databases/-default-/rules" target="_blank" rel="noopener" style="color:var(--red);font-weight:800">콘솔 열기 →</a></li>
+        <li>왼쪽 메뉴 <code>Firestore Database</code> → 위쪽 <code>규칙</code> 탭을 누릅니다.</li>
+        <li>아래 코드를 <code>match /databases/{database}/documents {</code> 바로 다음 줄에 붙여넣습니다.</li>
+        <li><code>게시</code>를 누르고, 이 화면에서 <b>다시 확인</b>을 누릅니다.</li>
+      </ol>
+      <div class="codebox">
+        <button class="copy" id="rulesCopy">복사</button>
+        <pre id="rulesText">match /giftDraw/{roomId} {
+  allow read, write: if true;
+}</pre>
+      </div>
+      <p class="note">⚠️ 기존에 있던 <code>kidsRoutine</code> 규칙은 지우지 말고 그대로 두세요. 새 줄만 추가하면 됩니다.</p>
+      <div class="btns">
+        <button class="btn ghost" id="setupRetry">다시 확인</button>
+        <button class="btn primary" id="setupHelp">도움말 복사</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="screenGame" class="screen hidden">
+    <div class="hero">
+      <div class="gift">🎁</div>
+      <h1>누가 <span class="accent">누구 선물</span>을 살까요?</h1>
+      <p>각자 자기 이름을 눌러 제비를 뽑아 주세요. 결과는 시작할 때 이미 공정하게 봉인됐어요 — 먼저 뽑아도 유리하지 않아요 😉</p>
+      <div class="seal">🔒 봉인 4개 준비 완료 · 순서 조작 불가</div>
+    </div>
+
+    <div class="rules">
+      <span>🤍 나래 · 아이 2명</span>
+      <span>🎂 친구 3명 중 1명은 케이크+1명</span>
+      <span>🚫 우리 아이는 안 나와요</span>
+    </div>
+
+    <div class="progress">
+      <div class="line"><span>지금까지 뽑은 사람</span><span><b id="progNum">0</b> / 4</span></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+    <div class="feed" id="feed"></div>
+
+    <div class="panel hidden" id="resultPanel">
+      <h2>🎉 짜잔! 이렇게 나눠졌어요</h2>
+      <p class="sub">아래 문구를 복사해서 단톡방에 붙여넣으면 끝!</p>
+      <div class="copytext" id="copyText"></div>
+      <div class="btns">
+        <button class="btn primary" id="copyResult">📋 카톡에 붙여넣기</button>
+        <button class="btn ghost" id="copyLink">🔗 링크 복사</button>
+      </div>
+    </div>
+
+    <div class="resetwrap">
+      <button class="resetlink" id="resetBtn">처음부터 다시 뽑기</button>
+      <div class="confirm" id="resetConfirm">
+        <span>정말 초기화할까요?</span>
+        <button id="resetCancel">취소</button>
+        <button class="danger" id="resetYes">초기화</button>
+      </div>
+    </div>
+
+    <p class="foot" id="footRoom">방 코드 · party-2026</p>
+  </section>
+</main>
+
+<canvas id="confetti"></canvas>
+
+<!-- 뽑기 확인 / 결과 -->
+<div class="overlay hidden" id="overlay">
+  <div class="sheetcard">
+    <span class="big" id="ovEmoji">🎁</span>
+    <h3 id="ovTitle">제비를 뽑을까요?</h3>
+    <p id="ovDesc">한 번 뽑으면 되돌릴 수 없어요.</p>
+    <div class="revealkids hidden" id="ovKids"></div>
+    <div class="btns">
+      <button class="btn ghost" id="ovCancel">취소</button>
+      <button class="btn primary" id="ovOk">제비 뽑기!</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* =========================================================
+   선물 제비뽑기 · 실시간 공유 웹게임
+   - 배정은 방을 처음 열 때(또는 리셋할 때) Firestore 트랜잭션으로
+     한 번만 "봉인"됩니다. 각자는 자기 이름 버튼으로 자기 봉인만 열어요.
+   - 순서 조작 불가: 배정은 이미 정해져 있고, 공개만 실시간으로 퍼집니다.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyBwSQzuqRKao8gJkRMk_9crfnPDekSY49k",
+    authDomain: "kids-routine-87cde.firebaseapp.com",
+    projectId: "kids-routine-87cde",
+    storageBucket: "kids-routine-87cde.firebasestorage.app",
+    messagingSenderId: "126672957195",
+    appId: "1:126672957195:web:190e346bb7e68eb089bc0e"
+  };
+  var COL = 'giftDraw';
+
+  var KIDS = ['주하', '로하', '세하', '태오', '은호', '은재', '도윤'];
+  var GIRLS = ['주하', '로하', '세하'];
+  var ADULTS = [
+    { name: '나래', exclude: ['주하', '로하', '세하'] },
+    { name: '명희', exclude: ['도윤'] },
+    { name: '보람', exclude: ['태오'] },
+    { name: '미령', exclude: ['은호', '은재'] }
+  ];
+  var FRIENDS = ['명희', '보람', '미령'];
+
+  /* ── 방 코드 ─────────────────────────────── */
+  var params = new URLSearchParams(location.search);
+  var ROOM = (params.get('room') || 'party-2026').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'party-2026';
+  var LOCAL = params.get('local') === '1';
+
+  /* ── 배정 생성 (조건 100% 만족 · 무작위 백트래킹) ── */
+  function rndInt(n) {
+    if (n <= 0) return 0;
+    var buf = new Uint32Array(1);
+    if (window.crypto && crypto.getRandomValues) { crypto.getRandomValues(buf); }
+    else { buf[0] = Math.floor(Math.random() * 4294967296); }
+    return buf[0] % n;
+  }
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = rndInt(i + 1);
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function exclusionsOf(name) {
+    for (var i = 0; i < ADULTS.length; i++) if (ADULTS[i].name === name) return ADULTS[i].exclude;
+    return [];
+  }
+  function optionsCount(name) {
+    var ex = exclusionsOf(name);
+    var n = 0;
+    for (var i = 0; i < KIDS.length; i++) if (ex.indexOf(KIDS[i]) === -1) n++;
+    return n;
+  }
+  function buildAssignment() {
+    for (var attempt = 0; attempt < 300; attempt++) {
+      var cake = FRIENDS[rndInt(FRIENDS.length)];
+      var sizes = { '나래': 2, '명희': 2, '보람': 2, '미령': 2 };
+      sizes[cake] = 1;
+
+      // 무작위 순서 + 남은 선택지가 적은 사람 먼저(교착 방지)
+      var order = shuffled(ADULTS.map(function (a) { return a.name; }));
+      order.sort(function (a, b) {
+        var d = optionsCount(a) - optionsCount(b);
+        return d !== 0 ? d : (a < b ? -1 : 1);
+      });
+
+      var used = {};
+      var picked = {};
+      function place(i) {
+        if (i === order.length) return true;
+        var name = order[i];
+        var ex = exclusionsOf(name);
+        var size = sizes[name];
+        var pool = [];
+        for (var k = 0; k < KIDS.length; k++) {
+          if (!used[KIDS[k]] && ex.indexOf(KIDS[k]) === -1) pool.push(KIDS[k]);
+        }
+        if (pool.length < size) return false;
+
+        var combos = [];
+        (function comb(start, cur) {
+          if (cur.length === size) { combos.push(cur.slice()); return; }
+          for (var j = start; j < pool.length; j++) {
+            cur.push(pool[j]); comb(j + 1, cur); cur.pop();
+          }
+        })(0, []);
+
+        var tries = shuffled(combos);
+        for (var c = 0; c < tries.length; c++) {
+          var combo = tries[c];
+          for (var m = 0; m < combo.length; m++) used[combo[m]] = true;
+          picked[name] = combo;
+          if (place(i + 1)) return true;
+          for (var d = 0; d < combo.length; d++) delete used[combo[d]];
+          delete picked[name];
+        }
+        return false;
+      }
+
+      if (place(0)) {
+        var out = {};
+        for (var a = 0; a < ADULTS.length; a++) {
+          var nm = ADULTS[a].name;
+          var kids = picked[nm].slice().sort(function (x, y) { return KIDS.indexOf(x) - KIDS.indexOf(y); });
+          out[nm] = { kids: kids, cake: nm === cake };
+        }
+        return out;
+      }
+    }
+    throw new Error('배정 생성에 실패했어요');
+  }
+  function validateAssignment(asg) {
+    if (!asg) return 'no assignment';
+    var seen = [], cakes = 0;
+    for (var i = 0; i < ADULTS.length; i++) {
+      var name = ADULTS[i].name, x = asg[name];
+      if (!x || !x.kids) return 'missing:' + name;
+      var ex = ADULTS[i].exclude;
+      for (var j = 0; j < x.kids.length; j++) {
+        var k = x.kids[j];
+        if (ex.indexOf(k) !== -1) return 'own-kid:' + name + ':' + k;
+        if (KIDS.indexOf(k) === -1) return 'unknown-kid:' + k;
+        seen.push(k);
+      }
+      if (x.cake) cakes++;
+      var expect = name === '나래' ? 2 : (x.cake ? 1 : 2);
+      if (x.kids.length !== expect) return 'size:' + name + ':' + x.kids.length;
+      if (name === '나래' && x.cake) return 'narae-cake';
+    }
+    if (cakes !== 1) return 'cake-count:' + cakes;
+    if (seen.length !== 7) return 'total:' + seen.length;
+    var uniq = {};
+    for (var s = 0; s < seen.length; s++) {
+      if (uniq[seen[s]]) return 'dup:' + seen[s];
+      uniq[seen[s]] = 1;
+    }
+    for (var q = 0; q < KIDS.length; q++) if (!uniq[KIDS[q]]) return 'missing-kid:' + KIDS[q];
+    return 'ok';
+  }
+
+  /* ── 상태 저장소 ─────────────────────────── */
+  var store = null;
+
+  function createFirestoreStore() {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    var db = firebase.firestore();
+    var ref = db.collection(COL).doc(ROOM);
+    var listeners = { state: [], error: [], status: [] };
+    function emit(kind, v) { (listeners[kind] || []).forEach(function (f) { try { f(v); } catch (e) { console.error(e); } }); }
+    var creating = false;
+
+    function stamp() { return firebase.firestore.FieldValue.serverTimestamp(); }
+
+    function createIfMissing() {
+      if (creating) return Promise.resolve();
+      creating = true;
+      return db.runTransaction(function (tx) {
+        return tx.get(ref).then(function (snap) {
+          if (snap.exists) return;
+          tx.set(ref, {
+            v: 1,
+            room: ROOM,
+            createdAt: stamp(),
+            assignments: buildAssignment(),
+            revealed: {}
+          });
+        });
+      }).catch(function (err) {
+        console.error('[create]', err);
+        throw err;
+      }).then(function () { creating = false; }, function (err) { creating = false; throw err; });
+    }
+
+    ref.onSnapshot(function (snap) {
+      emit('status', 'live');
+      if (!snap.exists) {
+        if (!creating) {
+          createIfMissing().catch(function (err) {
+            if (err && (err.code === 'permission-denied')) emit('error', { code: 'permission-denied', err: err });
+          });
+        }
+        return;
+      }
+      var d = snap.data() || {};
+      emit('state', {
+        exists: true,
+        assignments: d.assignments || {},
+        revealed: d.revealed || {},
+        fromCache: !!snap.metadata.fromCache
+      });
+    }, function (err) {
+      console.error('[snapshot]', err);
+      emit('error', { code: (err && err.code) || 'unknown', err: err });
+    });
+
+    return {
+      kind: 'firestore',
+      on: function (kind, fn) { (listeners[kind] = listeners[kind] || []).push(fn); },
+      start: function () { emit('status', 'connecting'); },
+      reveal: function (name) {
+        return db.runTransaction(function (tx) {
+          return tx.get(ref).then(function (snap) {
+            if (!snap.exists) throw new Error('no-room');
+            var d = snap.data() || {};
+            var revealed = d.revealed || {};
+            if (revealed[name]) {
+              var a0 = (d.assignments || {})[name];
+              return { already: true, result: a0 };
+            }
+            var patch = {};
+            patch['revealed.' + name] = stamp();
+            tx.update(ref, patch);
+            return { already: false, result: (d.assignments || {})[name] };
+          });
+        });
+      },
+      reset: function () {
+        return db.runTransaction(function (tx) {
+          return tx.get(ref).then(function () {
+            tx.set(ref, {
+              v: 1,
+              room: ROOM,
+              createdAt: stamp(),
+              assignments: buildAssignment(),
+              revealed: {}
+            });
+          });
+        });
+      }
+    };
+  }
+
+  /* ── 로컬 모드 (미리보기 · 테스트용, ?local=1) ── */
+  function createLocalStore() {
+    var KEY = 'gd_local_' + ROOM;
+    var listeners = { state: [], error: [], status: [] };
+    function emit(kind, v) { (listeners[kind] || []).forEach(function (f) { try { f(v); } catch (e) { console.error(e); } }); }
+    var ch = ('BroadcastChannel' in window) ? new BroadcastChannel('gd_local_' + ROOM) : null;
+    function read() {
+      try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+    }
+    function write(data) {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      if (ch) ch.postMessage({ t: Date.now() });
+      push();
+    }
+    function push() {
+      var d = read();
+      if (!d) return;
+      emit('state', { exists: true, assignments: d.assignments, revealed: d.revealed || {}, fromCache: false });
+    }
+    function ensure() {
+      var d = read();
+      if (d) { push(); return; }
+      write({ v: 1, room: ROOM, createdAt: Date.now(), assignments: buildAssignment(), revealed: {} });
+    }
+    if (ch) ch.onmessage = function () { push(); };
+    if ('onstorage' in window) {
+      window.addEventListener('storage', function (e) { if (e.key === KEY) push(); });
+    }
+    function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    return {
+      kind: 'local',
+      on: function (kind, fn) { (listeners[kind] = listeners[kind] || []).push(fn); },
+      start: function () {
+        emit('status', 'live');
+        setTimeout(ensure, 60);
+      },
+      reveal: function (name) {
+        return delay(520).then(function () {
+          var d = read();
+          if (!d) throw new Error('no-room');
+          var a = (d.assignments || {})[name];
+          if (d.revealed && d.revealed[name]) return { already: true, result: a };
+          d.revealed = d.revealed || {};
+          d.revealed[name] = Date.now();
+          write(d);
+          return { already: false, result: a };
+        });
+      },
+      reset: function () {
+        return delay(380).then(function () {
+          write({ v: 1, room: ROOM, createdAt: Date.now(), assignments: buildAssignment(), revealed: {} });
+        });
+      },
+      _read: read
+    };
+  }
+
+  /* ── UI 헬퍼 ─────────────────────────────── */
+  var $ = function (id) { return document.getElementById(id); };
+  var screenLoading = $('screenLoading'), screenSetup = $('screenSetup'), screenGame = $('screenGame');
+
+  function showScreen(which) {
+    [screenLoading, screenSetup, screenGame].forEach(function (s) { s.classList.add('hidden'); });
+    which.classList.remove('hidden');
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 3200);
+  }
+
+  function copyText(text) {
+    var done = function (ok) {
+      if (ok) toast('복사했어요! 단톡방에 붙여넣으면 돼요 📋');
+      else toast('복사가 안 됐어요. 길게 눌러 복사해 주세요.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e) { done(false); }
+    }
+  }
+
+  /* ── 상태 & 렌더 ─────────────────────────── */
+  var state = null;
+  var prevRevealed = {};
+  var myName = null;
+  try { myName = localStorage.getItem('gd_my_name'); } catch (e) {}
+  if (myName && !ADULTS.some(function (a) { return a.name === myName; })) myName = null;
+
+  var pendingName = null;
+  var busy = false;
+
+  function revealedList(s) {
+    var out = [];
+    for (var i = 0; i < ADULTS.length; i++) {
+      var n = ADULTS[i].name;
+      if (s.revealed && s.revealed[n]) {
+        var t = typeof s.revealed[n] === 'number' ? s.revealed[n] : Date.now();
+        out.push({ name: n, at: t, order: i });
+      }
+    }
+    out.sort(function (a, b) { return (a.at - b.at) || (a.order - b.order); });
+    return out;
+  }
+
+  function kidEmoji(kid) { return GIRLS.indexOf(kid) !== -1 ? '👧' : '👦'; }
+  function kidsHtml(kids, cake) {
+    var html = '';
+    for (var i = 0; i < kids.length; i++) {
+      html += '<span class="kid"><span class="ge" aria-hidden="true">' + kidEmoji(kids[i]) + '</span>' + escapeHtml(kids[i]) + '</span>';
+    }
+    if (cake) html += '<span class="kid cake">🎂 케이크</span>';
+    return html;
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function render() {
+    if (!state) return;
+    var asg = state.assignments || {};
+    var rv = state.revealed || {};
+    var revealed = revealedList(state);
+    var done = revealed.length;
+
+    // 진행
+    $('progNum').textContent = String(done);
+    $('progBar').style.width = (done / 4 * 100) + '%';
+
+    // 카드
+    var cards = $('cards');
+    cards.innerHTML = '';
+    for (var i = 0; i < ADULTS.length; i++) {
+      var name = ADULTS[i].name;
+      var isMine = myName === name;
+      var isDone = !!rv[name];
+      var a = asg[name] || { kids: [], cake: false };
+
+      var el = document.createElement('div');
+      el.className = 'player' + (isMine ? ' mine' : '') + (isDone ? ' done' : '');
+      el.setAttribute('data-name', name);
+
+      var head = '<div class="row">' +
+        '<div class="av a' + (i + 1) + '">' + escapeHtml(name.slice(0, 1)) + '</div>' +
+        '<div><div class="pname">' + escapeHtml(name) + (isMine ? '<span class="badge-me">나</span>' : '') + '</div>' +
+        '<div class="state ' + (isDone ? 'ok' : 'wait') + '">' + (isDone ? '뽑았어요!' : '아직 안 뽑았어요') + '</div></div>' +
+        '</div>';
+
+      var body;
+      if (isDone) {
+        body = '<div class="kids">' + kidsHtml(a.kids || [], a.cake) + '</div>';
+      } else {
+        body = '<div class="kids"><span class="kid sealedchip">🔒 봉인된 제비</span></div>';
+      }
+
+      var btn = '';
+      if (!isDone) {
+        btn = '<button class="drawbtn" data-draw="' + escapeHtml(name) + '">🎲 뽑기</button>';
+      }
+      el.innerHTML = head + body + btn;
+      cards.appendChild(el);
+    }
+
+    // 피드
+    var feed = $('feed');
+    feed.innerHTML = '';
+    for (var f = revealed.length - 1; f >= 0; f--) {
+      var r = revealed[f];
+      var ra = asg[r.name] || { kids: [], cake: false };
+      var item = document.createElement('div');
+      item.className = 'item';
+      item.innerHTML = '<span class="who">' + escapeHtml(r.name) + '</span> 님이 뽑았어요! → 🎁 ' +
+        (ra.kids || []).map(function (k) { return kidEmoji(k) + ' ' + escapeHtml(k); }).join(', ') + (ra.cake ? ' 🎂' : '');
+      feed.appendChild(item);
+    }
+
+    // 결과 패널
+    var panel = $('resultPanel');
+    if (done === 4) {
+      panel.classList.remove('hidden');
+      var lines = [];
+      for (var g = 0; g < ADULTS.length; g++) {
+        var nm = ADULTS[g].name;
+        var x = asg[nm] || { kids: [], cake: false };
+        lines.push('· ' + nm + ' → ' + (x.kids || []).map(function (k) { return kidEmoji(k) + ' ' + k; }).join(', ') + (x.cake ? ' 🎂 (케이크까지!)' : ''));
+      }
+      $('copyText').textContent = '🎁 선물 제비뽑기 결과 🎁\n' + lines.join('\n');
+      // 마지막 사람이 뽑힌 순간 축하
+      if (window.__celebrated !== state.revealed) {
+        window.__celebrated = state.revealed;
+        setTimeout(function () { confettiBurst(2600); }, 60);
+      }
+    } else {
+      panel.classList.add('hidden');
+      window.__celebrated = null;
+    }
+
+    $('footRoom').textContent = '방 코드 · ' + ROOM + (LOCAL ? ' (미리보기)' : '');
+  }
+
+  /* ── 실시간 알림(다른 사람이 뽑았을 때) ──── */
+  function handleIncoming(s) {
+    var rv = s.revealed || {};
+    var names = Object.keys(rv);
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i];
+      if (!prevRevealed[n]) {
+        var a = (s.assignments || {})[n] || { kids: [], cake: false };
+        var txt = n + ' 님이 뽑았어요! → 🎁 ' + (a.kids || []).map(function (k) { return kidEmoji(k) + k; }).join(', ') + (a.cake ? ' 🎂' : '');
+        if (!(busy && pendingName === n)) toast(txt);
+      }
+    }
+    prevRevealed = {};
+    for (var j = 0; j < names.length; j++) prevRevealed[names[j]] = true;
+  }
+
+  /* ── 뽑기 오버레이 ───────────────────────── */
+  var overlay = $('overlay'), ovEmoji = $('ovEmoji'), ovTitle = $('ovTitle'), ovDesc = $('ovDesc'),
+      ovKids = $('ovKids'), ovOk = $('ovOk'), ovCancel = $('ovCancel');
+
+  function openConfirm(name) {
+    if (busy) return;
+    pendingName = name;
+    ovEmoji.textContent = '🎁';
+    ovEmoji.className = 'big';
+    ovTitle.textContent = name + ' 님, 제비를 뽑을까요?';
+    ovDesc.textContent = '봉인된 제비 하나가 열려요. 한 번 뽑으면 되돌릴 수 없어요.';
+    ovKids.classList.add('hidden');
+    ovKids.innerHTML = '';
+    ovOk.textContent = '제비 뽑기!';
+    ovOk.classList.remove('hidden');
+    ovOk.disabled = false;
+    ovCancel.classList.remove('hidden');
+    ovCancel.textContent = '취소';
+    overlay.classList.remove('hidden');
+  }
+
+  function closeOverlay() {
+    overlay.classList.add('hidden');
+    pendingName = null;
+  }
+
+  function doDraw(name) {
+    if (busy) return;
+    busy = true;
+    ovOk.disabled = true;
+    ovEmoji.textContent = '🎁';
+    ovEmoji.className = 'big shaking';
+    ovTitle.textContent = '제비를 뽑는 중…';
+    ovDesc.textContent = '봉인을 열고 있어요';
+    ovOk.classList.add('hidden');
+    ovCancel.classList.add('hidden');
+
+    store.reveal(name).then(function (res) {
+      busy = false;
+      try { localStorage.setItem('gd_my_name', name); myName = name; } catch (e) { myName = name; }
+      var a = res.result || { kids: [], cake: false };
+      ovEmoji.textContent = '🎉';
+      ovEmoji.className = 'big';
+      ovTitle.textContent = name + ' 님은…';
+      ovDesc.textContent = a.cake ? '케이크까지 함께 맡았어요! 🎂' : '이 선물을 준비하면 돼요!';
+      ovKids.innerHTML = kidsHtml(a.kids || [], a.cake);
+      ovKids.classList.remove('hidden');
+      ovOk.textContent = '좋아요!';
+      ovOk.classList.remove('hidden');
+      ovOk.disabled = false;
+      ovCancel.classList.add('hidden');
+      pendingName = null;
+      confettiBurst(1400);
+      render();
+      toast(name + ' 님이 뽑았어요! → 🎁 ' + (a.kids || []).map(function (k) { return kidEmoji(k) + k; }).join(', ') + (a.cake ? ' 🎂' : ''));
+    }).catch(function (err) {
+      busy = false;
+      console.error('[draw]', err);
+      ovEmoji.textContent = '😵';
+      ovEmoji.className = 'big';
+      ovTitle.textContent = '앗, 뽑지 못했어요';
+      ovDesc.textContent = '잠시 뒤 다시 눌러 주세요.';
+      ovKids.classList.add('hidden');
+      ovOk.textContent = '닫기';
+      ovOk.classList.remove('hidden');
+      ovOk.disabled = false;
+      ovCancel.classList.add('hidden');
+      if (err && (err.code === 'permission-denied')) showSetup();
+    });
+  }
+
+  /* ── 설정 안내 ───────────────────────────── */
+  var setupShown = false;
+  function showSetup() {
+    if (setupShown) return;
+    setupShown = true;
+    showScreen(screenSetup);
+    setConn('warn', '설정 필요');
+  }
+  function setConn(kind, text) {
+    var el = $('conn');
+    el.className = 'conn ' + (kind || '');
+    $('connText').textContent = text;
+  }
+
+  $('setupRetry').addEventListener('click', function () {
+    location.reload();
+  });
+  $('rulesCopy').addEventListener('click', function () {
+    copyText($('rulesText').textContent);
+  });
+  $('setupHelp').addEventListener('click', function () {
+    copyText(
+      'Firestore 규칙에 아래 블록을 추가해 주세요.\n\n' +
+      $('rulesText').textContent + '\n\n' +
+      'Firebase 콘솔 → Firestore Database → 규칙 → match /databases/{database}/documents { 안에 붙여넣기 → 게시'
+    );
+  });
+
+  /* ── 카드/버튼 이벤트 ────────────────────── */
+  $('cards').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-draw]');
+    if (btn) {
+      e.stopPropagation();
+      openConfirm(btn.getAttribute('data-draw'));
+      return;
+    }
+    var card = e.target.closest('.player');
+    if (card) {
+      var name = card.getAttribute('data-name');
+      var rv = (state && state.revealed) || {};
+      if (!rv[name]) openConfirm(name);
+    }
+  });
+
+  ovOk.addEventListener('click', function () {
+    if (pendingName) { doDraw(pendingName); }
+    else { closeOverlay(); }
+  });
+  ovCancel.addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeOverlay(); });
+
+  $('copyResult').addEventListener('click', function () {
+    copyText($('copyText').textContent);
+  });
+  $('copyLink').addEventListener('click', function () {
+    var url = location.origin + location.pathname + (ROOM === 'party-2026' ? '' : '?room=' + encodeURIComponent(ROOM));
+    copyText(url);
+  });
+
+  $('resetBtn').addEventListener('click', function () {
+    $('resetConfirm').classList.add('on');
+  });
+  $('resetCancel').addEventListener('click', function () {
+    $('resetConfirm').classList.remove('on');
+  });
+  $('resetYes').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = '초기화 중…';
+    store.reset().then(function () {
+      btn.disabled = false;
+      btn.textContent = '초기화';
+      $('resetConfirm').classList.remove('on');
+      prevRevealed = {};
+      window.__celebrated = null;
+      toast('새로 시작했어요! 다시 뽑아 주세요 🎁');
+    }).catch(function (err) {
+      console.error('[reset]', err);
+      btn.disabled = false;
+      btn.textContent = '초기화';
+      toast('초기화하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    });
+  });
+
+  /* ── 콘페티 ──────────────────────────────── */
+  var canvas = $('confetti'), ctx = canvas.getContext('2d'), parts = [], rafId = null;
+  function resizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  var COLORS = ['#e0603f', '#f0b93f', '#4f9c78', '#7a7fd6', '#e08fb0', '#ef7a5c'];
+
+  function confettiBurst(ms) {
+    var w = window.innerWidth, h = window.innerHeight;
+    var n = w < 420 ? 70 : 110;
+    for (var i = 0; i < n; i++) {
+      parts.push({
+        x: w / 2 + (Math.random() - 0.5) * w * 0.55,
+        y: h * 0.32 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -Math.random() * 11 - 3,
+        g: 0.19 + Math.random() * 0.12,
+        w: 4 + Math.random() * 6,
+        h: 6 + Math.random() * 8,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.28,
+        c: COLORS[(Math.random() * COLORS.length) | 0],
+        life: 0,
+        max: 110 + Math.random() * 70
+      });
+    }
+    if (!rafId) tick();
+    setTimeout(function () { /* 자연 소멸 */ }, ms || 2000);
+  }
+  function tick() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.vy += p.g; p.vx *= 0.995;
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+      var alpha = Math.max(0, 1 - p.life / p.max);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+      if (p.life > p.max || p.y > window.innerHeight + 40) parts.splice(i, 1);
+    }
+    if (parts.length) { rafId = requestAnimationFrame(tick); }
+    else { rafId = null; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+  }
+
+  /* ── 시작 ────────────────────────────────── */
+  function boot() {
+    if (LOCAL) {
+      store = createLocalStore();
+    } else {
+      if (typeof firebase === 'undefined' || !firebase.firestore) {
+        showSetup();
+        return;
+      }
+      try { store = createFirestoreStore(); }
+      catch (e) { console.error(e); showSetup(); return; }
+    }
+
+    store.on('status', function (st) {
+      if (st === 'live') setConn('live', '실시간 연결');
+      else setConn('', '연결 중');
+    });
+    store.on('error', function (e) {
+      if (e.code === 'permission-denied') showSetup();
+      else {
+        setConn('warn', '연결 지연');
+        toast('연결이 잠깐 끊겼어요. 다시 시도하는 중…');
+      }
+    });
+    store.on('state', function (s) {
+      var first = !state;
+      state = s;
+      showScreen(screenGame);
+      handleIncoming(s);
+      render();
+      if (first) setConn('live', '실시간 연결');
+      if (s.fromCache) setConn('warn', '연결 중');
+    });
+    store.start();
+
+    // 2.5초 안에 아무 반응이 없으면 로딩 유지 안내
+    setTimeout(function () {
+      if (!state && !setupShown) {
+        $('connText').textContent = '연결 중…';
+      }
+    }, 2500);
+  }
+
+  // 테스트용 훅 (?local=1 에서만)
+  if (LOCAL) {
+    window.__gd = {
+      KIDS: KIDS, ADULTS: ADULTS,
+      buildAssignment: buildAssignment,
+      validate: validateAssignment,
+      getState: function () { return state; },
+      getStore: function () { return store; },
+      myName: function () { return myName; }
+    };
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
