@@ -698,6 +698,8 @@
       state.sel[ids[0].id] = true;
       resetViews();
     }
+    buildChapterBar();
+    chapterBar.scrollLeft = 0;
     apply();
   }
 
@@ -1438,7 +1440,7 @@
 (function(){
   if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js?v=72ba6d6491').catch(function(){});
+      navigator.serviceWorker.register('sw.js?v=9d2c2ec77a').catch(function(){});
     });
   }
 })();
