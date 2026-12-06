@@ -152,7 +152,7 @@ VOC = {
    'That is exactly right!',
    'an arrow hitting the exact center of a target, a child cheering'),
   ('cross', '', 'adj', '화가 난',
-   '팔짱을 끼고 볼을 빨갛게 하며 화가 나 있어요 — 화가 난',
+   '팔짱을 끼고 볼이 빨개진 채 화가 나 있어요 — 화가 난',
    'Mom was cross with me.',
    'an annoyed mom with crossed arms and red cheeks, a small steam puff'),
   ('hard', '', 'adj', '어려운, 힘든',

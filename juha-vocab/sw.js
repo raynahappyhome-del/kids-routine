@@ -1,9 +1,9 @@
 /* 주하단어 서비스 워커 — 자동 생성(tools/gen_sw.py). 직접 고치지 마세요. */
-const CACHE = 'juha-vocab-33ba367766';
+const CACHE = 'juha-vocab-72ba6d6491';
 const SHELL = new URL('index.html', self.registration.scope).href;
 const ASSETS = [
   './index.html',
-  './data/vocab-data.js?v=07833aaf',
+  './data/vocab-data.js?v=9a6212aa',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

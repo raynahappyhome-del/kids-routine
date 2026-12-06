@@ -566,7 +566,7 @@
   </div>
 </div>
 
-<script src="data/vocab-data.js?v=07833aaf"></script>
+<script src="data/vocab-data.js?v=9a6212aa"></script>
 <script>
 (function(){
   'use strict';
@@ -635,7 +635,11 @@
     testShuffle: true,
     showAns: false
   };
-  state.sel[CHAPTERS[0].id] = true;   // 기본: Five Children and It · Chapter 1
+  // 기본: Five Children and It · Glossary Chapter 1 (첫 화면)
+  var DEFAULT_CH = 'lsc1-ch1';
+  if(!CH[DEFAULT_CH]) DEFAULT_CH = CHAPTERS[0].id;
+  state.sel[DEFAULT_CH] = true;
+  state.activeBook = CH[DEFAULT_CH].bookId;
 
   var order = WORDS.slice();
   var flashList = [];
@@ -1434,7 +1438,7 @@
 (function(){
   if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js?v=33ba367766').catch(function(){});
+      navigator.serviceWorker.register('sw.js?v=72ba6d6491').catch(function(){});
     });
   }
 })();

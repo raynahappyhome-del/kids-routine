@@ -553,7 +553,7 @@ window.VOCAB_BOOK = {
          "pos": "형용사(adjective)",
          "ko": "화가 난",
          "past": "",
-         "hint": "팔짱을 끼고 볼을 빨갛게 하며 화가 나 있어요 — 화가 난",
+         "hint": "팔짱을 끼고 볼이 빨개진 채 화가 나 있어요 — 화가 난",
          "ex": [
           "Mom was cross with me."
          ],
