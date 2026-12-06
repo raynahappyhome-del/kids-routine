@@ -285,6 +285,7 @@
     font-size:12px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;
   }
   .seg button.on{background:var(--violet);color:#fff}
+  .seg button:disabled{opacity:.35;cursor:default}
   .testInfo{margin:6px 2px 8px;font-size:12px;font-weight:800;color:var(--muted);line-height:1.5}
   .testInfo b{color:var(--violet)}
   .tlist{
@@ -1271,6 +1272,9 @@
 
     var enMode = state.testType === 'en';
     var hasDef = testOrder.some(function(w){ return !!w.enDef; });
+    tPDef.disabled = !hasDef;
+    tPBoth.disabled = !hasDef;
+    if(!hasDef && state.testPrompt !== 'ko'){ state.testPrompt = 'ko'; syncTestButtons(); }
     var prompt = enMode ? (hasDef ? state.testPrompt : 'ko') : 'ko';
 
     var scopeName = selectedIds().length === 1
@@ -1440,7 +1444,7 @@
 (function(){
   if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js?v=9d2c2ec77a').catch(function(){});
+      navigator.serviceWorker.register('sw.js?v=7431003e66').catch(function(){});
     });
   }
 })();
