@@ -100,6 +100,17 @@ js = ('/* 영단어장 단어 데이터 — tools/build_data.py 로 생성합니
       'window.VOCAB_BOOK = ' + json.dumps(book, ensure_ascii=False, indent=1) + ';\n')
 open(os.path.join(ROOT, 'data', 'vocab-data.js'), 'w', encoding='utf-8').write(js)
 
+# index.html 의 데이터 스크립트 주소에 내용 해시를 붙여 캐시를 비껴가게 한다
+import re, hashlib
+ver = hashlib.sha1(js.encode('utf-8')).hexdigest()[:8]
+idx_path = os.path.join(ROOT, 'index.html')
+idx = open(idx_path, encoding='utf-8').read()
+idx2 = re.sub(r'<script src="data/vocab-data\.js[^"]*"></script>',
+              '<script src="data/vocab-data.js?v=%s"></script>' % ver, idx)
+if idx2 != idx:
+    open(idx_path, 'w', encoding='utf-8').write(idx2)
+print('data version:', ver)
+
 for b in out_books:
     print(b['name'], [(s['label'], sum(len(c['words']) for c in s['chapters'])) for s in b['sections']])
 print('total words:', total)

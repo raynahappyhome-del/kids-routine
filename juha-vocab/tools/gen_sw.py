@@ -3,7 +3,12 @@
 import os, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-files = ['index.html', 'data/vocab-data.js', 'manifest.webmanifest',
+import re
+IDX = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+m = re.search(r'<script src="(data/vocab-data\.js[^"]*)"', IDX)
+DATA_PATH = m.group(1) if m else 'data/vocab-data.js'
+
+files = ['index.html', DATA_PATH, 'manifest.webmanifest',
          'icon-192.png', 'icon-512.png', 'icon-1024.png', 'apple-touch-icon.png', 'icon-32.png']
 
 assets = os.path.join(ROOT, 'assets')
@@ -14,10 +19,13 @@ for ch in chapters:
         if name.endswith(('.jpg', '.mp3')):
             files.append('assets/%s/%s' % (ch, name))
 
+def path_of(f):
+    return f.split('?')[0]
+
 h = hashlib.sha1()
 for f in files:
     h.update(f.encode())
-    h.update(str(os.path.getsize(os.path.join(ROOT, f))).encode())
+    h.update(str(os.path.getsize(os.path.join(ROOT, path_of(f)))).encode())
 ver = h.hexdigest()[:10]
 
 lines = []
@@ -81,4 +89,9 @@ self.addEventListener('fetch', (e) => {
 });
 """)
 open(os.path.join(ROOT, 'sw.js'), 'w', encoding='utf-8').write('\n'.join(lines))
-print('sw.js', ver, len(files), 'files', 'chapters:', len(chapters))
+
+# 등록 주소도 버전을 붙여, 새 서비스 워커가 HTTP 캐시에 가로막히지 않게 한다
+idx2 = re.sub(r"register\('sw\.js[^']*'\)", "register('sw.js?v=%s')" % ver, IDX)
+if idx2 != IDX:
+    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(idx2)
+print('sw.js', ver, len(files), 'files', 'chapters:', len(chapters), 'data:', DATA_PATH)

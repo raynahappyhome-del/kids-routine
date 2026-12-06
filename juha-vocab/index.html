@@ -566,7 +566,7 @@
   </div>
 </div>
 
-<script src="data/vocab-data.js"></script>
+<script src="data/vocab-data.js?v=07833aaf"></script>
 <script>
 (function(){
   'use strict';
@@ -1427,10 +1427,14 @@
   apply();
   updateFade(chapterBar); updateFade(bookBar); updateFade($('toolbar'));
 
-  /* PWA 서비스 워커 */
+})();
+</script>
+<script>
+/* PWA 서비스 워커 — 데이터 로딩과 무관하게 항상 등록한다 */
+(function(){
   if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+      navigator.serviceWorker.register('sw.js?v=33ba367766').catch(function(){});
     });
   }
 })();
