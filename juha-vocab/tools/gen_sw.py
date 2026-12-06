@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""sw.js 생성 — 실제 파일 목록을 훑어 오프라인 캐시 목록을 만든다."""
+"""sw.js 생성 — assets/ 아래 모든 그림·발음을 훑어 오프라인 캐시 목록을 만든다."""
 import os, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 files = ['index.html', 'data/vocab-data.js', 'manifest.webmanifest',
          'icon-192.png', 'icon-512.png', 'icon-1024.png', 'apple-touch-icon.png', 'icon-32.png']
-for ch in ['ch1', 'ch2']:
-    d = os.path.join(ROOT, 'assets', ch)
+
+assets = os.path.join(ROOT, 'assets')
+chapters = sorted(d for d in os.listdir(assets) if os.path.isdir(os.path.join(assets, d)))
+for ch in chapters:
+    d = os.path.join(assets, ch)
     for name in sorted(os.listdir(d)):
         if name.endswith(('.jpg', '.mp3')):
             files.append('assets/%s/%s' % (ch, name))
@@ -18,7 +21,7 @@ for f in files:
 ver = h.hexdigest()[:10]
 
 lines = []
-lines.append("/* 영단어장 서비스 워커 — 자동 생성(tools/gen_sw.py). 직접 고치지 마세요. */")
+lines.append("/* 주하단어 서비스 워커 — 자동 생성(tools/gen_sw.py). 직접 고치지 마세요. */")
 lines.append("const CACHE = 'juha-vocab-%s';" % ver)
 lines.append("const SHELL = new URL('index.html', self.registration.scope).href;")
 lines.append("const ASSETS = [")
@@ -29,7 +32,8 @@ lines.append("""
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(ASSETS))
+      // 파일이 많아 하나가 실패해도 설치는 끝나도록 개별로 담는다
+      .then((c) => Promise.all(ASSETS.map((u) => c.add(u).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -77,4 +81,4 @@ self.addEventListener('fetch', (e) => {
 });
 """)
 open(os.path.join(ROOT, 'sw.js'), 'w', encoding='utf-8').write('\n'.join(lines))
-print('sw.js', ver, len(files), 'files')
+print('sw.js', ver, len(files), 'files', 'chapters:', len(chapters))

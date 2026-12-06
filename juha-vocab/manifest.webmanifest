@@ -1,7 +1,7 @@
 {
-  "name": "Five Children and It · 영단어장",
-  "short_name": "영단어장",
-  "description": "챕터별 만화 단어카드와 플래시카드로 익히는 영단어장",
+  "name": "주하단어",
+  "short_name": "주하단어",
+  "description": "LSC 1 영단어장 — 본문 Vocabulary와 Glossary를 그림 카드·한 장씩·단어테스트로 익혀요",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
