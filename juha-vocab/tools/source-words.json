@@ -1,0 +1,377 @@
+{
+ "lsc1-ch1": [
+  {
+   "n": 1,
+   "en": "make a face",
+   "past": "made a face",
+   "say": "make a face",
+   "pos": "구",
+   "ko": "얼굴을 찌푸리다",
+   "hint": "거울 보며 볼 빵빵, 혀 내밀고 얼굴을 찌푸려요 — 얼굴을 찌푸리다"
+  },
+  {
+   "n": 2,
+   "en": "winding",
+   "past": "",
+   "say": "winding",
+   "pos": "형용사",
+   "ko": "구불구불한",
+   "hint": "자동차가 S자로 구불구불 올라가는 길 — 구불구불한"
+  },
+  {
+   "n": 3,
+   "en": "gravel",
+   "past": "",
+   "say": "gravel",
+   "pos": "명사",
+   "ko": "자갈",
+   "hint": "손에 한 줌 집히는 동글동글한 돌멩이 — 자갈"
+  },
+  {
+   "n": 4,
+   "en": "barn",
+   "past": "",
+   "say": "barn",
+   "pos": "명사",
+   "ko": "헛간, 외양간",
+   "hint": "빨간 헛간 문으로 소가 빼꼼 — 헛간, 외양간"
+  },
+  {
+   "n": 5,
+   "en": "woodwork",
+   "past": "",
+   "say": "woodwork",
+   "pos": "명사",
+   "ko": "목공예",
+   "hint": "할아버지와 나무 새를 깎는 목공 작업실 — 목공예"
+  },
+  {
+   "n": 6,
+   "en": "shutter",
+   "past": "",
+   "say": "shutter",
+   "pos": "명사",
+   "ko": "덧문, 셔터",
+   "hint": "아침 햇살에 덧문을 활짝 열어요 — 덧문, 셔터"
+  },
+  {
+   "n": 7,
+   "en": "porch",
+   "past": "",
+   "say": "porch",
+   "pos": "명사",
+   "ko": "현관",
+   "hint": "신발 신고 나서는 집 앞 계단 — 현관"
+  },
+  {
+   "n": 8,
+   "en": "dreamily",
+   "past": "",
+   "say": "dreamily",
+   "pos": "부사",
+   "ko": "꿈꾸듯이",
+   "hint": "풀밭에 누워 구름을 바라보는 꿈꾸는 얼굴 — 꿈꾸듯이"
+  },
+  {
+   "n": 9,
+   "en": "suitcase",
+   "past": "",
+   "say": "suitcase",
+   "pos": "명사",
+   "ko": "여행 가방",
+   "hint": "옷과 곰인형을 차곡차곡 담는 여행 가방 — 여행 가방"
+  },
+  {
+   "n": 10,
+   "en": "skyscraper",
+   "past": "",
+   "say": "skyscraper",
+   "pos": "명사",
+   "ko": "고층 건물",
+   "hint": "고개를 쭉 들어야 보이는 유리 고층 건물 — 고층 건물"
+  },
+  {
+   "n": 11,
+   "en": "organize",
+   "past": "organized",
+   "say": "organize",
+   "pos": "동사",
+   "ko": "준비하다, 정리하다",
+   "hint": "책도 연필도 가지런, 가방까지 싹 — 준비하다, 정리하다"
+  },
+  {
+   "n": 12,
+   "en": "bother",
+   "past": "bothered",
+   "say": "bother",
+   "pos": "동사",
+   "ko": "신경 쓰이게 하다, 괴롭히다",
+   "hint": "공부하는데 옆에서 종이봉으로 콕콕 — 신경 쓰이게 하다, 괴롭히다"
+  },
+  {
+   "n": 13,
+   "en": "rely on",
+   "past": "relied on",
+   "say": "rely on",
+   "pos": "구",
+   "ko": "~에게 의지하다",
+   "hint": "언니 팔을 꼭 붙잡고 걷는 동생 — ~에게 의지하다",
+   "star": true
+  },
+  {
+   "n": 14,
+   "en": "entertain",
+   "past": "entertained",
+   "say": "entertain",
+   "pos": "동사",
+   "ko": "즐겁게 해 주다",
+   "hint": "공 세 개를 돌리며 웃기는 재주 — 즐겁게 해 주다"
+  },
+  {
+   "n": 15,
+   "en": "sneer",
+   "past": "sneered",
+   "say": "sneer",
+   "pos": "동사",
+   "ko": "비웃다",
+   "hint": "남의 그림을 내려다보며 비웃는 표정 — 비웃다"
+  },
+  {
+   "n": 16,
+   "en": "unbuckle",
+   "past": "unbuckled",
+   "say": "unbuckle",
+   "pos": "동사",
+   "ko": "벨트를 풀다",
+   "hint": "빨간 버클을 눌러 벨트를 풀었어요 — 벨트를 풀다"
+  },
+  {
+   "n": 17,
+   "en": "chatter",
+   "past": "chattered",
+   "say": "chatter",
+   "pos": "동사",
+   "ko": "재잘거리다, 수다를 떨다",
+   "hint": "벤치에 앉아 재잘재잘 끝없는 이야기 — 재잘거리다, 수다를 떨다"
+  },
+  {
+   "n": 18,
+   "en": "rustle",
+   "past": "rustled",
+   "say": "rustle",
+   "pos": "동사",
+   "ko": "바스락거리다",
+   "hint": "마른 낙엽을 발로 차면 바스락 — 바스락거리다"
+  },
+  {
+   "n": 19,
+   "en": "wildflower",
+   "past": "",
+   "say": "wildflower",
+   "pos": "명사",
+   "ko": "들꽃, 야생화",
+   "hint": "들판 가득 피어난 작고 예쁜 꽃 — 들꽃, 야생화"
+  },
+  {
+   "n": 20,
+   "en": "enormous",
+   "past": "",
+   "say": "enormous",
+   "pos": "형용사",
+   "ko": "엄청 큰",
+   "hint": "집만 한 수박 앞에서 두 팔 활짝 — 엄청 큰"
+  }
+ ],
+ "lsc1-ch2": [
+  {
+   "n": 1,
+   "en": "fame",
+   "past": "",
+   "say": "fame",
+   "pos": "명사",
+   "ko": "명성",
+   "hint": "무대 조명 아래 트로피를 번쩍 든 아이에게 카메라 플래시가 파팟 — 명성"
+  },
+  {
+   "n": 2,
+   "en": "wrinkled",
+   "past": "",
+   "say": "wrinkled",
+   "pos": "형용사",
+   "ko": "주름이 있는",
+   "hint": "웃을 때마다 깊은 주름이 생기는 할머니, 손엔 구깃구깃한 셔츠 — 주름이 있는"
+  },
+  {
+   "n": 3,
+   "en": "as old as",
+   "past": "",
+   "say": "as old as",
+   "pos": "구",
+   "ko": "~만큼 오래된",
+   "hint": "아이와 늙은 큰 나무가 나란히 생일 모자를 쓰고 케이크 앞에 — ~만큼 오래된"
+  },
+  {
+   "n": 4,
+   "en": "Ichthyosaurus",
+   "past": "",
+   "say": "Ichthyosaurus",
+   "pos": "명사",
+   "ko": "이크티오사우루스 (돌고래를 닮은 어룡)",
+   "hint": "돌고래를 닮은 어룡이 고대 바다 위로 폴짝 — 이크티오사우루스"
+  },
+  {
+   "n": 5,
+   "en": "flip",
+   "past": "flipped",
+   "say": "flip",
+   "pos": "동사",
+   "ko": "휙 젖히다",
+   "hint": "고개를 휙! 긴 머리를 어깨 너머로 젖히는 순간 — 휙 젖히다"
+  },
+  {
+   "n": 6,
+   "en": "blow up",
+   "past": "blew up",
+   "say": "blow up",
+   "pos": "구",
+   "ko": "부풀리다, 부풀다",
+   "hint": "볼을 빵빵 불어 풍선이 점점 커져요 — 부풀리다, 부풀다"
+  },
+  {
+   "n": 7,
+   "en": "burrow",
+   "past": "burrowed",
+   "say": "burrow",
+   "pos": "동사",
+   "ko": "(~속으로) 파고들다",
+   "hint": "토끼가 땅속 굴로 파고들어 엉덩이만 보여요 — (~속으로) 파고들다"
+  },
+  {
+   "n": 8,
+   "en": "sunset",
+   "past": "",
+   "say": "sunset",
+   "pos": "명사",
+   "ko": "일몰",
+   "hint": "바다 위로 주황색 해가 스르르 내려앉는 저녁 — 일몰"
+  },
+  {
+   "n": 9,
+   "en": "recognize",
+   "past": "recognized",
+   "say": "recognize",
+   "pos": "동사",
+   "ko": "알아보다, 인식하다",
+   "hint": "사람들 사이에서 단번에 친구를 알아보고 손 흔들기 — 알아보다, 인식하다"
+  },
+  {
+   "n": 10,
+   "en": "suggest",
+   "past": "suggested",
+   "say": "suggest",
+   "pos": "동사",
+   "ko": "제안하다",
+   "hint": "손을 번쩍 들고 머리 위에 반짝이는 아이디어 전구 — 제안하다"
+  },
+  {
+   "n": 11,
+   "en": "refuse",
+   "past": "refused",
+   "say": "refuse",
+   "pos": "동사",
+   "ko": "거절하다",
+   "hint": "브로콜리 접시를 밀어 내고 고개를 절레절레 — 거절하다"
+  },
+  {
+   "n": 12,
+   "en": "convince",
+   "past": "convinced",
+   "say": "convince",
+   "pos": "동사",
+   "ko": "납득시키다, 확신시키다",
+   "hint": "팔짱 낀 친구에게 열심히 설명해 고개를 끄덕이게 — 납득시키다, 확신시키다",
+   "star": true
+  },
+  {
+   "n": 13,
+   "en": "traffic jam",
+   "past": "",
+   "say": "traffic jam",
+   "pos": "명사",
+   "ko": "교통 체증",
+   "hint": "차들이 빽빽이 붙어 꼼짝 못 하는 도로 — 교통 체증"
+  },
+  {
+   "n": 14,
+   "en": "spy on",
+   "past": "spied on",
+   "say": "spy on",
+   "pos": "구",
+   "ko": "몰래 감시하다",
+   "hint": "수풀 뒤에 숨어 쌍안경으로 몰래 지켜봐요 — 몰래 감시하다"
+  },
+  {
+   "n": 15,
+   "en": "flash",
+   "past": "flashed",
+   "say": "flash",
+   "pos": "동사",
+   "ko": "번쩍이다",
+   "hint": "카메라 셔터를 누르는 순간 번쩍! — 번쩍이다"
+  },
+  {
+   "n": 16,
+   "en": "personal",
+   "past": "",
+   "say": "personal",
+   "pos": "형용사",
+   "ko": "개인의",
+   "hint": "내 일기장, 내 칫솔은 내 물건 — 개인의"
+  },
+  {
+   "n": 17,
+   "en": "huddle",
+   "past": "huddled",
+   "say": "huddle",
+   "pos": "동사",
+   "ko": "옹기종기 모이다",
+   "hint": "담요를 머리까지 덮고 옹기종기 모여 앉아 — 옹기종기 모이다"
+  },
+  {
+   "n": 18,
+   "en": "mind one's own business",
+   "past": "",
+   "say": "mind one's own business",
+   "pos": "구",
+   "ko": "남의 일에 간섭하지 않다",
+   "hint": "울타리 틈으로 엿보려는 친구를 살며시 데려와요 — 남의 일에 간섭하지 않다"
+  },
+  {
+   "n": 19,
+   "en": "haystack",
+   "past": "",
+   "say": "haystack",
+   "pos": "명사",
+   "ko": "건초 더미",
+   "hint": "들판 한가운데 노란 건초 더미 위로 아이들이 올라가 — 건초 더미"
+  },
+  {
+   "n": 20,
+   "en": "private property",
+   "past": "",
+   "say": "private property",
+   "pos": "명사",
+   "ko": "사유 재산",
+   "hint": "자물쇠가 채워진 울타리 문, 안쪽은 남의 정원 — 사유 재산"
+  },
+  {
+   "n": 21,
+   "en": "starve",
+   "past": "starved",
+   "say": "starve",
+   "pos": "동사",
+   "ko": "굶주리다",
+   "hint": "배고픈 강아지가 빈 밥그릇만 바라봐요 — 굶주리다"
+  }
+ ]
+}

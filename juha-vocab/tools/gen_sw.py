@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""sw.js 생성 — 실제 파일 목록을 훑어 오프라인 캐시 목록을 만든다."""
+import os, hashlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+files = ['index.html', 'data/vocab-data.js', 'manifest.webmanifest',
+         'icon-192.png', 'icon-512.png', 'icon-1024.png', 'apple-touch-icon.png', 'icon-32.png']
+for ch in ['ch1', 'ch2']:
+    d = os.path.join(ROOT, 'assets', ch)
+    for name in sorted(os.listdir(d)):
+        if name.endswith(('.jpg', '.mp3')):
+            files.append('assets/%s/%s' % (ch, name))
+
+h = hashlib.sha1()
+for f in files:
+    h.update(f.encode())
+    h.update(str(os.path.getsize(os.path.join(ROOT, f))).encode())
+ver = h.hexdigest()[:10]
+
+lines = []
+lines.append("/* 영단어장 서비스 워커 — 자동 생성(tools/gen_sw.py). 직접 고치지 마세요. */")
+lines.append("const CACHE = 'juha-vocab-%s';" % ver)
+lines.append("const SHELL = new URL('index.html', self.registration.scope).href;")
+lines.append("const ASSETS = [")
+for f in files:
+    lines.append("  './%s'," % f)
+lines.append("];")
+lines.append("""
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// 캐시 우선, 없으면 네트워크 → 받은 것은 캐시에 저장
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(SHELL, copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(SHELL))
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
+  );
+});
+""")
+open(os.path.join(ROOT, 'sw.js'), 'w', encoding='utf-8').write('\n'.join(lines))
+print('sw.js', ver, len(files), 'files')
