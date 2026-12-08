@@ -210,11 +210,13 @@
   }
   .past{font-size:10.5px;font-weight:800;color:#9a94ad;white-space:nowrap}
   .ko{margin-top:6px;font-size:clamp(13px,2.4vw,15px);font-weight:900;color:var(--coral);line-height:1.25}
+  .def{margin-top:4px;font-size:clamp(10.5px,1.9vw,12px);line-height:1.42;color:#5d6480;font-weight:700;word-break:break-word}
+  .def .lbl{display:inline-block;margin-right:4px;font-size:9px;font-weight:900;letter-spacing:.4px;color:var(--violet);background:var(--violet-soft);border-radius:5px;padding:1px 4px;vertical-align:1px}
   .hint{margin-top:6px;font-size:clamp(10.5px,1.9vw,12px);color:#6d6d84;line-height:1.42;font-weight:700}
   .ex{margin-top:6px;padding:6px 0 0 8px;border-left:3px solid #e6ddff;display:flex;flex-direction:column;gap:3px}
   .ex p{margin:0;font-size:clamp(10.5px,1.9vw,12px);line-height:1.42;color:#4f5470;font-weight:650;font-style:italic}
   .ex .lbl{font-style:normal;font-size:9.5px;font-weight:900;color:var(--violet);letter-spacing:.4px;margin-bottom:1px}
-  body.hide-ko .ko,body.hide-ko .hint,body.hide-ko .ex{display:none}
+  body.hide-ko .ko,body.hide-ko .hint,body.hide-ko .ex,body.hide-ko .def,body.hide-ko .fdef{display:none}
 
   .empty{
     grid-column:1/-1;margin:16px auto;padding:20px 16px;text-align:center;background:#fff;
@@ -255,6 +257,8 @@
   .fposWrap .pos{font-size:12px}
   .fpast{text-align:center;margin-top:2px;font-size:12px;font-weight:800;color:#9a94ad}
   .fko{margin-top:5px;text-align:center;font-size:clamp(18px,4.4vw,25px);font-weight:900;color:var(--coral)}
+  .fdef{margin-top:6px;text-align:center;font-size:clamp(11.5px,2.3vw,14px);color:#5d6480;font-weight:700;line-height:1.45}
+  .fdef .lbl{display:inline-block;margin-right:5px;font-size:9.5px;font-weight:900;letter-spacing:.4px;color:var(--violet);background:var(--violet-soft);border-radius:5px;padding:1px 5px;vertical-align:1px}
   .fhint{margin-top:8px;text-align:center;font-size:clamp(12.5px,2.5vw,15px);color:#63637c;line-height:1.5;font-weight:700;background:#f7f4ff;border-radius:13px;padding:8px 12px}
   .fex{margin-top:8px;background:#fff;border:2px dashed #e6ddff;border-radius:13px;padding:9px 12px}
   .fex .lbl{font-size:10px;font-weight:900;color:var(--violet);letter-spacing:.5px}
@@ -413,7 +417,7 @@
     .starBtn{color:#6b6784}
     .spk{background:#332b5c}
     .ko,.tKo{color:#ff9c8f}
-    .hint{color:#b3afc6}
+    .hint,.def,.fdef{color:#b3afc6}
     .ex{border-left-color:#3f3660}
     .tLine{border-bottom-color:#4a4460}
     .mHead .x{background:#332b5c}
@@ -506,6 +510,7 @@
             <div class="fimg"><img id="fImgB" alt="" src="icon-192.png"></div>
             <div class="fposWrap"><span class="pos" id="fPosB"></span></div>
             <div class="fko" id="fKoB"></div>
+            <div class="fdef hidden" id="fDefB"></div>
             <div class="fhint" id="fHintB"></div>
             <div class="fex" id="fExB"></div>
           </div>
@@ -950,6 +955,17 @@
     ko.className = 'ko';
     ko.textContent = w.ko;
 
+    var def = null;
+    if(w.enDef){
+      def = document.createElement('div');
+      def.className = 'def';
+      var defLbl = document.createElement('span');
+      defLbl.className = 'lbl';
+      defLbl.textContent = '영영';
+      def.appendChild(defLbl);
+      def.appendChild(document.createTextNode(w.enDef));
+    }
+
     var hint = document.createElement('div');
     hint.className = 'hint';
     hint.textContent = '💡 ' + w.hint;
@@ -970,6 +986,7 @@
     card.appendChild(wordRow);
     card.appendChild(meta);
     card.appendChild(ko);
+    if(def) card.appendChild(def);
     card.appendChild(hint);
     card.appendChild(ex);
     gridView.insertBefore(card, gridEmpty);
@@ -1166,6 +1183,14 @@
     $('fWordB').textContent = c.en;
     $('fPosB').textContent = c.pos;
     $('fKoB').textContent = c.ko;
+    var defB = $('fDefB');
+    if(c.enDef){
+      defB.innerHTML = '<span class="lbl">영영</span>' + esc(c.enDef);
+      defB.classList.remove('hidden');
+    }else{
+      defB.innerHTML = '';
+      defB.classList.add('hidden');
+    }
     $('fHintB').textContent = '💡 ' + c.hint;
     var exB = $('fExB');
     exB.innerHTML = '<div class="lbl">EXAMPLE</div>' +
@@ -1444,7 +1469,7 @@
 (function(){
   if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
     window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js?v=7431003e66').catch(function(){});
+      navigator.serviceWorker.register('sw.js?v=fc11a10971').catch(function(){});
     });
   }
 })();
